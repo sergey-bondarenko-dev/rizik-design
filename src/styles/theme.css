@@ -1,0 +1,13 @@
+@theme {
+  --color-primary: #b94616;
+  --color-primary-hover: #91330e;
+  --color-primary-foreground: #fff;
+  --color-background: #f7f6f2;
+  --color-surface: #fff;
+  --color-text: #242a29;
+  --color-text-muted: #66706b;
+  --color-border: #dedfd8;
+  --color-success: #297448;
+  --color-warning: #9b6700;
+  --color-danger: #b5372c;
+}

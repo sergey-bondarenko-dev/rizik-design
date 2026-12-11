@@ -1,0 +1,11 @@
+---
+import { ArrowUpRight, Package } from 'lucide-astro';
+const { name, detail, category } = Astro.props;
+---
+<article class="group flex h-full flex-col rounded-xl border border-border bg-surface p-4">
+  <div class="flex h-36 items-center justify-center rounded-lg bg-background text-text-muted sm:h-44"><Package size={44} strokeWidth={1.2} aria-hidden="true" /></div>
+  <p class="mt-5 text-xs font-bold uppercase tracking-wider text-text-muted">{category}</p>
+  <h3 class="mt-2 text-base font-bold leading-snug">{name}</h3>
+  <p class="mt-2 text-sm text-text-muted">{detail}</p>
+  <div class="mt-auto flex items-center justify-between gap-2 pt-6"><span class="text-sm font-bold">Цена по запросу</span><span class="rounded-full border border-border p-2 text-text-muted"><ArrowUpRight size={17} aria-hidden="true" /></span></div>
+</article>

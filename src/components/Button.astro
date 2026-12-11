@@ -1,0 +1,6 @@
+---
+const { href, variant = 'primary', type = 'button' } = Astro.props;
+const styles = variant === 'primary' ? 'bg-primary text-primary-foreground hover:bg-primary-hover' : 'border border-border bg-surface text-text hover:bg-background';
+const classes = `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-bold transition-colors ${styles}`;
+---
+{href ? <a href={href} class={classes}><slot /></a> : <button type={type} class={classes}><slot /></button>}

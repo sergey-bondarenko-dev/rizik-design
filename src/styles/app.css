@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+@import './theme.css';
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { font-family: Arial, sans-serif; }
+  :focus-visible { outline: 3px solid #b94616; outline-offset: 3px; }
+}
