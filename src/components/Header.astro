@@ -1,6 +1,111 @@
 ---
-import { Search, Menu, ArrowUpRight } from 'lucide-astro';
+import { Search, Heart, ShoppingCart, UserRound, ChevronDown, X } from 'lucide-astro';
+import IconButton from './IconButton.astro';
+
+// Пример структуры каталога; состав и названия разделов ещё не утверждены.
+const categories = [
+  { title: 'Стройматериалы', groups: [
+    { title: 'Сухие смеси', items: ['Штукатурки', 'Шпаклёвки', 'Клеевые смеси'] },
+    { title: 'Изоляция', items: ['Теплоизоляция', 'Гидроизоляция', 'Звукоизоляция'] },
+    { title: 'Листовые материалы', items: ['Гипсокартон', 'Фанера', 'Плиты'] },
+  ] },
+  { title: 'Инструменты', groups: [
+    { title: 'Электроинструмент', items: ['Дрели', 'Шуруповёрты', 'Шлифовальные машины'] },
+    { title: 'Ручной инструмент', items: ['Молотки', 'Отвёртки', 'Пассатижи'] },
+    { title: 'Измерительный инструмент', items: ['Рулетки', 'Уровни', 'Угольники'] },
+  ] },
+  { title: 'Отделка', groups: [
+    { title: 'Краски и лаки', items: ['Краски', 'Грунтовки', 'Лаки'] },
+    { title: 'Покрытия', items: ['Напольные покрытия', 'Плитка', 'Обои'] },
+  ] },
+  { title: 'Крепёж', groups: [
+    { title: 'Крепёжные изделия', items: ['Саморезы', 'Гвозди', 'Болты и гайки'] },
+    { title: 'Монтаж', items: ['Дюбели', 'Анкеры', 'Крепёжные пластины'] },
+  ] },
+  { title: 'Сантехника', groups: [
+    { title: 'Сантехника', items: ['Смесители', 'Раковины', 'Комплектующие'] },
+    { title: 'Водоснабжение', items: ['Трубы', 'Фитинги', 'Запорная арматура'] },
+  ] },
+  { title: 'Электрика', groups: [
+    { title: 'Электроустановка', items: ['Розетки', 'Выключатели', 'Кабели'] },
+    { title: 'Освещение', items: ['Светильники', 'Лампы', 'Комплектующие'] },
+  ] },
+  { title: 'Дом и сад', groups: [
+    { title: 'Для сада', items: ['Садовый инструмент', 'Полив', 'Хозяйственные товары'] },
+  ] },
+];
 ---
-<header class="border-b border-border bg-surface"><div class="mx-auto max-w-7xl px-5 lg:px-8">
-<div class="flex h-20 items-center gap-6"><a href="/" class="shrink-0 text-2xl font-black tracking-tight" aria-label="Рыжик — на главную"><span class="text-primary">●</span> рыжик<span class="text-primary">.</span></a><span class="hidden max-w-32 text-xs leading-snug text-text-muted lg:block">Товары для строительства и ремонта</span><a href="#catalog" class="ml-auto hidden items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-primary-hover md:flex"><Menu size={18} /> Каталог</a><a href="#catalog" class="hidden flex-1 items-center gap-3 rounded-lg border border-border px-4 py-3 text-sm text-text-muted md:flex"><Search size={18} /> Найти товары для вашего проекта</a><a href="#about" class="hidden items-center gap-1 text-sm font-bold lg:flex">О магазине <ArrowUpRight size={15} /></a><a href="#catalog" class="ml-auto rounded-lg bg-primary p-3 text-white md:hidden" aria-label="Перейти к каталогу"><Menu size={20} /></a></div>
-<div class="flex items-center justify-between gap-3 border-t border-border py-3 text-xs font-bold text-text-muted"><span>Строительство · Ремонт · Дом</span><span class="text-primary">Концепция дизайна</span></div></div></header>
+<header data-header class="contents">
+  <div class="sticky top-0 z-40 bg-surface">
+    <div class="mx-auto flex min-h-16 max-w-7xl items-center gap-3 px-4 py-3 sm:gap-6 sm:px-5 lg:px-8">
+      <a href="/" class="shrink-0 text-xl font-black tracking-tight text-primary sm:text-2xl" aria-label="Рыжик — на главную">Рыжик</a>
+      <form data-search class="ml-auto flex min-w-0 max-w-xl flex-1 items-center rounded-xl border border-border-input bg-surface hover:border-text focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary" role="search">
+        <label for="header-search" class="sr-only">Поиск товаров</label>
+        <input id="header-search" type="search" placeholder="Поиск товаров" class="min-w-0 flex-1 bg-transparent px-3 py-3 text-base text-text placeholder:text-text-muted focus:outline-none sm:px-4" />
+        <IconButton type="submit" label="Найти"><Search size={21} aria-hidden="true" /></IconButton>
+      </form>
+      <div class="hidden items-center gap-2 sm:flex">
+        <IconButton label="Избранное"><Heart size={22} aria-hidden="true" /></IconButton>
+        <IconButton label="Личный кабинет"><UserRound size={22} aria-hidden="true" /></IconButton>
+        <IconButton label="Корзина, 3 товара — пример" badge={3}><ShoppingCart size={22} aria-hidden="true" /></IconButton>
+      </div>
+    </div>
+    <p data-search-message role="status" hidden class="mx-auto max-w-7xl px-4 pb-3 text-sm text-text-muted sm:px-5 lg:px-8">Поиск будет доступен на работающем сайте.</p>
+  </div>
+  <div class="relative z-30 bg-surface">
+    <nav aria-label="Категории товаров" class="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8">
+      <ul class="flex flex-wrap items-center gap-x-6">
+        {categories.map((category, index) => <li><button type="button" data-category-trigger={index} aria-expanded="false" aria-controls={`category-menu-${index}`} class="flex min-h-12 items-center gap-1 text-sm font-bold text-text hover:text-primary aria-expanded:text-primary">{category.title}<ChevronDown size={15} aria-hidden="true" /></button></li>)}
+      </ul>
+    </nav>
+    {categories.map((category, index) => <div id={`category-menu-${index}`} data-category-panel hidden class="absolute left-0 right-0 top-full max-h-[min(70vh,36rem)] overflow-y-auto border-b border-border bg-surface shadow-lg">
+      <div class="mx-auto max-w-7xl px-5 py-6 lg:px-8">
+        <div class="flex items-start justify-between gap-4"><div><h2 class="text-xl font-bold">{category.title}</h2><p class="mt-1 text-sm text-text-muted">Пример структуры каталога</p></div><IconButton data-close-menu label="Закрыть меню"><X size={20} aria-hidden="true" /></IconButton></div>
+        <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {category.groups.map(group => <section><h3 class="font-bold">{group.title}</h3><ul class="mt-3 space-y-3">{group.items.map(item => <li><a href="/#products" class="text-sm text-text-muted underline-offset-4 hover:text-primary hover:underline">{item}</a></li>)}</ul></section>)}
+        </div>
+        <a href="/#catalog" class="mt-7 inline-block text-sm font-bold text-primary underline underline-offset-4">Все категории</a>
+      </div>
+    </div>)}
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector('[data-header]');
+  if (header) {
+    const triggers = [...header.querySelectorAll('[data-category-trigger]')];
+    const panels = [...header.querySelectorAll('[data-category-panel]')];
+    const closeMenu = () => {
+      triggers.forEach((trigger) => trigger.setAttribute('aria-expanded', 'false'));
+      panels.forEach((panel) => { panel.hidden = true; });
+    };
+    triggers.forEach((trigger, index) => {
+      trigger.addEventListener('click', () => {
+        const wasOpen = trigger.getAttribute('aria-expanded') === 'true';
+        closeMenu();
+        if (!wasOpen) {
+          trigger.setAttribute('aria-expanded', 'true');
+          panels[index].hidden = false;
+        }
+      });
+    });
+    header.querySelectorAll('[data-close-menu]').forEach((button) => button.addEventListener('click', () => {
+      const current = triggers.find((trigger) => trigger.getAttribute('aria-expanded') === 'true');
+      closeMenu();
+      current?.focus();
+    }));
+    document.addEventListener('click', (event) => {
+      if (!header.contains(event.target)) closeMenu();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        const current = triggers.find((trigger) => trigger.getAttribute('aria-expanded') === 'true');
+        if (current) { closeMenu(); current.focus(); }
+      }
+    });
+    header.querySelector('[data-search]')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      header.querySelector('[data-search-message]').hidden = false;
+    });
+  }
+</script>

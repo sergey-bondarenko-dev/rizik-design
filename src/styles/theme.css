@@ -1,4 +1,5 @@
 @theme {
+  --font-project: 'Commissioner Variable', sans-serif;
   --color-primary: #b94616;
   --color-primary-hover: #91330e;
   --color-primary-foreground: #fff;
@@ -7,6 +8,7 @@
   --color-text: #242a29;
   --color-text-muted: #66706b;
   --color-border: #dedfd8;
+  --color-border-input: #78827d;
   --color-success: #297448;
   --color-warning: #9b6700;
   --color-danger: #b5372c;

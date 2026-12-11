@@ -1,0 +1,19 @@
+---
+import { buttonBase, buttonVariants } from './button-styles.js';
+const { label, type = 'button', variant = 'ghost', disabled = false, loading = false, title, badge, ...attributes } = Astro.props;
+const showBadge = Number.isInteger(badge) && badge > 0;
+const badgeText = badge > 99 ? '99+' : badge;
+---
+<button
+  {...attributes}
+  type={type}
+  aria-label={loading ? `${label} — загрузка` : label}
+  aria-busy={loading ? 'true' : undefined}
+  title={title}
+  disabled={disabled || loading}
+  class:list={[
+    buttonBase,
+    'relative min-w-11',
+    buttonVariants[variant] || buttonVariants.ghost,
+  ]}
+>{loading ? <span aria-hidden="true" class="h-4 w-4 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin"></span> : <slot />}{showBadge && !loading && <span aria-hidden="true" class="absolute right-0 top-0 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold leading-none text-primary-foreground">{badgeText}</span>}</button>

@@ -9,8 +9,8 @@ const descriptionId = hint || error ? `${id}-description` : undefined;
     disabled={disabled} required={required}
     aria-invalid={error ? 'true' : undefined} aria-describedby={descriptionId}
     class:list={[
-      'mt-2 block min-h-11 w-full rounded-lg border bg-surface px-3 py-2 text-base text-text placeholder:text-text-muted hover:border-text-muted disabled:cursor-not-allowed disabled:bg-background disabled:text-text-muted',
-      error ? 'border-danger' : 'border-border',
+      'mt-2 block min-h-11 w-full rounded-xl border bg-surface px-3 py-2 text-base text-text placeholder:text-text-muted hover:border-text disabled:cursor-not-allowed disabled:bg-background disabled:text-text-muted',
+      error ? 'border-danger' : 'border-border-input',
     ]}
   />
   {(error || hint) && <p id={descriptionId} class:list={['mt-2 text-sm', error ? 'text-danger' : 'text-text-muted']}>{error || hint}</p>}

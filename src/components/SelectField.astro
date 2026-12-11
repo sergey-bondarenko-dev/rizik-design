@@ -6,7 +6,7 @@ const descriptionId = hint || error ? `${id}-description` : undefined;
   <label for={id} class="block text-sm font-bold text-text">{label}{required && <span aria-hidden="true"> *</span>}</label>
   <select id={id} name={name} disabled={disabled} required={required}
     aria-invalid={error ? 'true' : undefined} aria-describedby={descriptionId}
-    class:list={['mt-2 block min-h-11 w-full rounded-lg border bg-surface px-3 py-2 text-base text-text hover:border-text-muted disabled:cursor-not-allowed disabled:bg-background disabled:text-text-muted', error ? 'border-danger' : 'border-border']}>
+    class:list={['mt-2 block min-h-11 w-full rounded-xl border bg-surface px-3 py-2 text-base text-text hover:border-text disabled:cursor-not-allowed disabled:bg-background disabled:text-text-muted', error ? 'border-danger' : 'border-border-input']}>
     <option value="" selected>{placeholder}</option>
     {options.map(({ value, label }) => <option value={value}>{label}</option>)}
   </select>
