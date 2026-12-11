@@ -1,0 +1,13 @@
+---
+const { variant = 'success', title, live = false } = Astro.props;
+const variants = {
+  success: { border: 'border-success', label: 'Успех' },
+  warning: { border: 'border-warning', label: 'Предупреждение' },
+  danger: { border: 'border-danger', label: 'Ошибка' },
+};
+const current = variants[variant] || variants.success;
+---
+<div role={live ? (variant === 'danger' ? 'alert' : 'status') : undefined} class:list={['border-l-4 bg-surface px-4 py-3 text-text', current.border]}>
+  <p class="font-bold">{title || current.label}</p>
+  <div class="mt-1 text-sm leading-relaxed"><slot /></div>
+</div>
