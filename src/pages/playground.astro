@@ -2,6 +2,9 @@
 import Layout from '../layouts/Layout.astro';
 import Button from '../components/Button.astro';
 import ProductCard from '../components/ProductCard.astro';
+import TextField from '../components/TextField.astro';
+import SelectField from '../components/SelectField.astro';
+import ChoiceField from '../components/ChoiceField.astro';
 import '@fontsource-variable/manrope';
 
 const colors = ['primary','primary-hover','primary-foreground','background','surface','text','text-muted','border','success','warning','danger'];
@@ -32,7 +35,7 @@ const shapes = [
       <h1 class="text-3xl font-bold">Design Playground</h1>
       <p class="mt-4 max-w-2xl leading-relaxed text-neutral-600">Образцы темы и компонентов «Рыжика». Дизайн пока не утверждён.</p>
       <nav aria-label="Разделы Playground" class="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-sm text-neutral-700">
-        <a href="#colors" class="underline underline-offset-4">Цвета</a><a href="#typography" class="underline underline-offset-4">Типографика</a><a href="#layout" class="underline underline-offset-4">Компоновка</a><a href="#components" class="underline underline-offset-4">Компоненты</a>
+        <a href="#colors" class="underline underline-offset-4">Цвета</a><a href="#typography" class="underline underline-offset-4">Типографика</a><a href="#layout" class="underline underline-offset-4">Компоновка</a><a href="#forms" class="underline underline-offset-4">Формы</a><a href="#components" class="underline underline-offset-4">Компоненты</a>
       </nav>
     </header>
 
@@ -71,6 +74,26 @@ const shapes = [
         <div><h3 class="font-bold">Скругления</h3><div class="mt-5 grid grid-cols-2 gap-4">{shapes.map(shape => <div><div class={`h-16 border border-neutral-300 bg-neutral-100 ${shape.className}`}></div><p class="mt-2 text-xs text-neutral-600">{shape.label}</p></div>)}</div><h3 class="mt-8 font-bold">Тени и разделитель</h3><div class="mt-5 flex flex-wrap gap-4"><div class="border border-neutral-200 bg-white px-5 py-4 text-sm shadow-sm">shadow-sm</div><div class="border border-neutral-200 bg-white px-5 py-4 text-sm shadow-md">shadow-md</div></div><hr class="mt-7 border-border" /><p class="mt-3 text-xs text-neutral-600">Разделитель — border</p></div>
       </div>
       <div class="mt-10 border-t border-neutral-200 pt-6"><h3 class="font-bold">Ширина контента</h3><p class="mt-2 text-sm leading-relaxed text-neutral-600">Playground ограничен шириной <code>max-w-6xl</code>; для концепции используется <code>max-w-7xl</code>. Боковые поля адаптируются к ширине экрана.</p><div class="mt-5 h-2 w-full bg-neutral-400"></div><p class="mt-2 text-xs text-neutral-600">Доступная ширина контейнера</p></div>
+    </section>
+
+    <section id="forms" class="mt-20 scroll-mt-6">
+      <h2 class="text-2xl font-bold">Формы</h2>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600">Предварительные компоненты для сайта. Состояние фокуса можно проверить клавишей Tab; поля и переключатели интерактивны.</p>
+      <div class="mt-8 grid max-w-4xl gap-x-10 gap-y-10 font-[Arial,sans-serif] md:grid-cols-2">
+        <div class="space-y-6">
+          <TextField id="form-name" label="Имя" placeholder="Например, Анна" />
+          <TextField id="form-search" label="Поиск по каталогу" type="search" placeholder="Название товара" hint="Введите название или артикул." />
+          <TextField id="form-phone-error" label="Телефон" type="tel" value="123" error="Введите номер телефона полностью." required />
+          <TextField id="form-disabled" label="Организация" value="Недоступно" disabled />
+        </div>
+        <div class="space-y-6">
+          <SelectField id="form-delivery" label="Способ получения" options={[{ value: 'delivery', label: 'Доставка' }, { value: 'pickup', label: 'Самовывоз' }]} hint="Варианты приведены для примера." />
+          <SelectField id="form-disabled-select" label="Способ получения недоступен" disabled />
+          <fieldset><legend class="text-sm font-bold text-text">Чекбоксы</legend><div class="mt-2 space-y-1"><ChoiceField id="form-check" label="Показать товары в наличии" /><ChoiceField id="form-check-checked" label="Выбранный вариант" checked /><ChoiceField id="form-check-disabled" label="Недоступный вариант" disabled /></div></fieldset>
+          <fieldset><legend class="text-sm font-bold text-text">Переключатели</legend><div class="mt-2 space-y-1"><ChoiceField id="form-switch" variant="switch" label="Включить уведомления" /><ChoiceField id="form-switch-checked" variant="switch" label="Уведомления включены" checked /><ChoiceField id="form-switch-disabled" variant="switch" label="Недоступный переключатель" disabled /></div></fieldset>
+        </div>
+      </div>
+      <p class="mt-8 text-sm text-neutral-600">Ошибка показана как пример оформления; проверка и отправка данных здесь не выполняются.</p>
     </section>
 
     <section id="components" class="mt-20 scroll-mt-6">

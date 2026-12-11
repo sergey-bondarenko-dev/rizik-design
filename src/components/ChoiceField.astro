@@ -1,0 +1,18 @@
+---
+const { id, label, name = id, value = 'yes', checked = false, disabled = false, variant = 'checkbox', hint } = Astro.props;
+const isSwitch = variant === 'switch';
+---
+<div>
+  <label for={id} class:list={['inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm text-text', disabled && 'cursor-not-allowed text-text-muted']}>
+    {isSwitch ? (
+      <span class="relative inline-flex shrink-0 items-center">
+        <input id={id} name={name} value={value} type="checkbox" role="switch" checked={checked} disabled={disabled} aria-describedby={hint ? `${id}-hint` : undefined} class="peer h-6 w-11 cursor-pointer appearance-none rounded-full border border-text-muted bg-surface transition-colors checked:border-primary checked:bg-primary disabled:cursor-not-allowed disabled:opacity-50" />
+        <span aria-hidden="true" class="pointer-events-none absolute left-1 h-4 w-4 rounded-full bg-text-muted transition-transform peer-checked:translate-x-5 peer-checked:bg-primary-foreground"></span>
+      </span>
+    ) : (
+      <input id={id} name={name} value={value} type="checkbox" checked={checked} disabled={disabled} aria-describedby={hint ? `${id}-hint` : undefined} class="h-5 w-5 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-50" />
+    )}
+    <span>{label}</span>
+  </label>
+  {hint && <p id={`${id}-hint`} class="ml-8 text-sm text-text-muted">{hint}</p>}
+</div>
