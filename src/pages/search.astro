@@ -1,0 +1,73 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { buttonBase, buttonVariants } from '../components/button-styles.js';
+import { searchProducts } from '../data/search.js';
+import osb from '../assets/products/osb-generated.png';
+import cement from '../assets/products/cement-generated.png';
+import screws from '../assets/products/screws-generated.png';
+import drill from '../assets/products/drill-generated.png';
+
+const images = { osb, cement, screws, drill };
+---
+<Layout title="Поиск товаров — Рыжик">
+  <Header />
+  <main class="mx-auto min-h-[50vh] max-w-7xl px-3 pb-16 pt-6 sm:px-5 lg:px-8 lg:pt-8" data-search-page>
+    <nav aria-label="Хлебные крошки" class="text-sm text-text-muted"><a href="/" class="underline underline-offset-4 hover:text-primary">Главная</a><span aria-hidden="true"> / </span><span aria-current="page" class="text-text">Поиск</span></nav>
+    <h1 class="mt-6 text-3xl font-bold sm:text-4xl">Поиск товаров</h1>
+    <p class="mt-2 text-base text-text-muted lg:text-lg">Поиск по демонстрационному ассортименту</p>
+    <form action="/search/" method="get" role="search" class="mt-6 flex w-full gap-2">
+      <label for="search-page-query" class="sr-only">Поиск товаров</label>
+      <input id="search-page-query" name="q" type="search" placeholder="Название товара" class="min-h-11 min-w-0 flex-1 rounded-xl border border-border-input bg-surface px-3 text-base" />
+      <button type="submit" class:list={[buttonBase, buttonVariants.primary, 'px-5 py-3']}>Найти</button>
+    </form>
+    <p data-search-summary role="status" class="mt-6 text-text-muted"></p>
+    <div data-search-grid class="search-grid mt-5 grid gap-3 sm:gap-4">
+      {searchProducts.map((product, index) => <div data-search-result data-index={index} hidden>
+        <ProductCard compact name={product.name} price={product.price} unit={product.unit} image={images[product.image]} href={product.href} productId={product.productId} />
+      </div>)}
+    </div>
+    <div data-search-empty hidden class="mt-5 rounded-xl bg-surface px-5 py-10 text-center">
+      <h2 class="text-xl font-bold">Ничего не найдено</h2>
+      <p class="mt-2 text-text-muted">Попробуйте другое название или измените запрос.</p>
+      <a href="/catalog/listovye-materialy/plity-osb/" class:list={[buttonBase, buttonVariants.secondary, 'mt-5 px-5 py-3']}>Перейти в каталог</a>
+    </div>
+    <p data-search-link-status role="status" class="mt-4 text-sm text-text-muted"></p>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .search-grid { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 390px) { .search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 768px) { .search-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .search-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>
+
+<script>
+  import { searchProducts, matchesSearch } from '../data/search.js';
+
+  const page = document.querySelector('[data-search-page]');
+  if (page) {
+    const query = new URLSearchParams(location.search).get('q')?.trim() || '';
+    const input = page.querySelector('#search-page-query');
+    const summary = page.querySelector('[data-search-summary]');
+    const empty = page.querySelector('[data-search-empty]');
+    const grid = page.querySelector('[data-search-grid]');
+    const status = page.querySelector('[data-search-link-status]');
+    if (input instanceof HTMLInputElement) input.value = query;
+    const matches = searchProducts.map(product => matchesSearch(product, query));
+    const count = matches.filter(Boolean).length;
+    page.querySelectorAll('[data-search-result]').forEach((item, index) => { if (item instanceof HTMLElement) item.hidden = !matches[index]; });
+    if (summary) summary.textContent = query ? `По запросу «${query}» найдено товаров: ${count}` : 'Введите название товара, чтобы начать поиск.';
+    if (empty instanceof HTMLElement) empty.hidden = !query || count > 0;
+    if (grid instanceof HTMLElement) grid.hidden = !count;
+    page.querySelectorAll('[data-product-link]').forEach(link => link.addEventListener('click', event => {
+      if (link.getAttribute('href') !== '/catalog/') return;
+      event.preventDefault();
+      if (status) status.textContent = 'Это пример товара. Страница товара пока не подключена.';
+    }));
+  }
+</script>
