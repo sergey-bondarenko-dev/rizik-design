@@ -1,0 +1,80 @@
+---
+import '@fontsource-variable/manrope';
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Предпросмотр — Рыжик</title>
+</head>
+<body>
+  <header class="toolbar">
+    <a href="/">← На сайт</a>
+    <span class="divider" aria-hidden="true"></span>
+    <label for="viewport-width">Ширина</label>
+    <select id="viewport-width"><option value="1440">Компьютер · 1440 px</option><option value="1024">Ноутбук · 1024 px</option><option value="768">Планшет · 768 px</option><option value="390">Телефон · 390 px</option><option value="320">Телефон · 320 px</option><option value="custom">Своя ширина</option></select>
+    <input id="custom-width" type="number" min="240" max="3000" step="1" value="1200" aria-label="Своя ширина в пикселях" hidden />
+    <span class="divider" aria-hidden="true"></span>
+    <label for="zoom">Масштаб</label>
+    <select id="zoom"><option value="fit">По ширине</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select>
+    <output id="preview-size" aria-live="polite"></output>
+  </header>
+  <main id="stage" class="stage">
+    <div id="canvas" class="canvas">
+      <iframe id="preview" title="Предпросмотр сайта" src="/?preview-frame=1"></iframe>
+    </div>
+  </main>
+  <style>
+    :global(*) { box-sizing: border-box; }
+    :global(body) { display: flex; flex-direction: column; height: 100dvh; margin: 0; font-family: 'Manrope Variable', sans-serif; color: #252525; }
+    .toolbar { min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #d4d4d4; font-size: 13px; }
+    .toolbar a { color: #252525; text-underline-offset: 3px; margin-right: 4px; }
+    .toolbar label { font-weight: 600; }
+    .toolbar select, .toolbar input { font: inherit; color: inherit; background: white; border: 1px solid #aaa; border-radius: 5px; min-height: 38px; padding: 0 8px; }
+    .toolbar input { width: 85px; }
+    .toolbar input[hidden] { display: none; }
+    .divider { height: 24px; width: 1px; background: #ddd; }
+    .toolbar output { color: #666; margin-left: auto; }
+    .stage { min-height: 0; flex: 1; overflow: auto; background: #e9e9e9; padding: 24px; }
+    .canvas { position: relative; margin: 0 auto; box-shadow: 0 1px 8px #0002; background: white; }
+    iframe { display: block; position: absolute; top: 0; left: 0; border: 0; transform-origin: top left; background: white; }
+    @media (max-width: 700px) { .toolbar { gap: 8px; } .toolbar output { margin-left: 0; } .divider { display: none; } .stage { padding: 12px; } }
+  </style>
+  <script>
+    const stage = document.querySelector('#stage');
+    const canvas = document.querySelector('#canvas');
+    const frame = document.querySelector('#preview');
+    const widthSelect = document.querySelector('#viewport-width');
+    const customWidth = document.querySelector('#custom-width');
+    const zoomSelect = document.querySelector('#zoom');
+    const size = document.querySelector('#preview-size');
+    if (stage instanceof HTMLElement && canvas instanceof HTMLElement && frame instanceof HTMLIFrameElement && widthSelect instanceof HTMLSelectElement && customWidth instanceof HTMLInputElement && zoomSelect instanceof HTMLSelectElement && size instanceof HTMLOutputElement) {
+      const update = () => {
+        const custom = widthSelect.value === 'custom';
+        customWidth.hidden = !custom;
+        const width = custom ? Math.max(240, Math.min(3000, Number(customWidth.value) || 240)) : Number(widthSelect.value);
+        const stageStyle = getComputedStyle(stage);
+        const horizontalPadding = parseFloat(stageStyle.paddingLeft) + parseFloat(stageStyle.paddingRight);
+        const verticalPadding = parseFloat(stageStyle.paddingTop) + parseFloat(stageStyle.paddingBottom);
+        const availableWidth = Math.max(1, stage.clientWidth - horizontalPadding);
+        const availableHeight = Math.max(1, stage.clientHeight - verticalPadding);
+        const scale = zoomSelect.value === 'fit' ? Math.min(1, availableWidth / width) : Number(zoomSelect.value);
+        const height = Math.max(1, Math.round(availableHeight / scale));
+        frame.style.width = `${width}px`;
+        frame.style.height = `${height}px`;
+        frame.style.transform = `scale(${scale})`;
+        canvas.style.width = `${Math.ceil(width * scale)}px`;
+        canvas.style.height = `${Math.ceil(height * scale)}px`;
+        size.value = `${width} px · ${Math.round(scale * 100)}%`;
+      };
+      widthSelect.addEventListener('change', update);
+      customWidth.addEventListener('input', update);
+      zoomSelect.addEventListener('change', update);
+      window.addEventListener('resize', update);
+      update();
+    }
+  </script>
+</body>
+</html>
