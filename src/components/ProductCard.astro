@@ -1,7 +1,29 @@
 ---
-import { ArrowUpRight, Package } from '@lucide/astro';
-const { name, detail, category } = Astro.props;
+import { ArrowUpRight, Package, ShoppingCart } from '@lucide/astro';
+import { Image } from 'astro:assets';
+import Button from './Button.astro';
+const { name, detail, category, image, price, unit, availability } = Astro.props;
 ---
+{price ? (
+<article class="flex h-full flex-col rounded-xl bg-surface p-4">
+  <a href="/catalog/" data-product-link aria-label={`Открыть товар: ${name}`} class="group flex h-52 items-center justify-center overflow-hidden sm:h-60">
+    {image ? <Image src={image} alt="" width={400} format="webp" loading="lazy" class="h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" /> : <Package size={44} strokeWidth={1.2} aria-hidden="true" class="text-text-muted" />}
+  </a>
+  <h3 class="mt-4 min-h-[2.5em] text-[22px] font-medium leading-tight"><a href="/catalog/" data-product-link class="hover:underline">{name}</a></h3>
+  {availability && <p class="mt-2 text-sm text-success">{availability}</p>}
+  <div class="mt-auto pt-3">
+    <p class="text-2xl font-bold">{price} ₽ <span class="text-sm font-normal text-text-muted">/ {unit}</span></p>
+    <div data-product-purchase data-product-name={name} class="pt-3">
+      <div data-add class="[&_button]:w-full"><Button variant="purchase"><ShoppingCart size={19} aria-hidden="true" />В корзину</Button></div>
+      <div data-counter hidden class="w-full items-center justify-center gap-3">
+        <button type="button" data-decrease aria-label={`Уменьшить количество: ${name}`} class="h-11 w-11 rounded-lg border border-border text-lg">−</button>
+        <span data-quantity aria-live="polite" class="min-w-6 text-center font-bold">1</span>
+        <button type="button" data-increase aria-label={`Увеличить количество: ${name}`} class="h-11 w-11 rounded-lg border border-border text-lg">+</button>
+      </div>
+    </div>
+  </div>
+</article>
+) : (
 <article class="group flex h-full flex-col rounded-xl border border-border bg-surface p-4">
   <div class="flex h-36 items-center justify-center rounded-lg bg-background text-text-muted sm:h-44"><Package size={44} strokeWidth={1.2} aria-hidden="true" /></div>
   <p class="mt-5 text-xs font-bold uppercase tracking-wider text-text-muted">{category}</p>
@@ -9,3 +31,4 @@ const { name, detail, category } = Astro.props;
   <p class="mt-2 text-sm text-text-muted">{detail}</p>
   <div class="mt-auto flex items-center justify-between gap-2 pt-6"><span class="text-sm font-bold">Цена по запросу</span><span class="rounded-full border border-border p-2 text-text-muted"><ArrowUpRight size={17} aria-hidden="true" /></span></div>
 </article>
+)}

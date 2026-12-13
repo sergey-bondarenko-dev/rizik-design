@@ -1,0 +1,100 @@
+---
+import { ChevronLeft, ChevronRight } from '@lucide/astro';
+import ProductCard from './ProductCard.astro';
+import IconButton from './IconButton.astro';
+import osb from '../assets/products/osb-generated.png';
+import mix from '../assets/products/cement-generated.png';
+import fasteners from '../assets/products/screws-generated.png';
+import drill from '../assets/products/drill-generated.png';
+import 'swiper/css';
+
+const products = [
+  { name: 'Плита OSB для строительства и ремонта', price: '850', unit: 'шт.', image: osb },
+  { name: 'Цемент портландский, 25 кг', price: '360', unit: 'мешок', image: mix },
+  { name: 'Шуруп по дереву', price: '190', unit: 'уп.', image: fasteners },
+  { name: 'Дрель-шуруповёрт аккумуляторная', price: '4 990', unit: 'шт.', image: drill },
+  { name: 'Плита OSB для отделочных работ', price: '690', unit: 'шт.', image: osb },
+  { name: 'Цемент для строительных работ, 25 кг', price: '320', unit: 'мешок', image: mix },
+  { name: 'Шурупы для монтажа по дереву', price: '230', unit: 'уп.', image: fasteners },
+  { name: 'Шуруповёрт аккумуляторный', price: '3 990', unit: 'шт.', image: drill },
+];
+---
+<section class="mx-auto max-w-7xl px-3 pb-12 sm:px-5 lg:px-8" aria-labelledby="popular-products-title" data-products>
+  <div class="mb-5 flex items-start justify-between gap-4">
+    <div>
+      <h2 id="popular-products-title" class="text-3xl font-bold sm:text-4xl">Популярные товары</h2>
+      <p class="mt-2 text-lg text-text-muted sm:text-xl">Пример ассортимента, цен и корзины</p>
+    </div>
+    <div class="hidden gap-2 sm:flex" data-product-controls hidden>
+      <IconButton label="Предыдущие товары" variant="primary" data-product-prev><ChevronLeft size={20} aria-hidden="true" /></IconButton>
+      <IconButton label="Следующие товары" variant="primary" data-product-next><ChevronRight size={20} aria-hidden="true" /></IconButton>
+    </div>
+  </div>
+  <div data-product-list aria-label="Популярные товары" class="swiper products-slider pb-2">
+    <div class="swiper-wrapper">
+      {products.map(product => <div class="swiper-slide !h-auto"><ProductCard {...product} /></div>)}
+    </div>
+  </div>
+  <p class="mt-2 text-sm text-text-muted" role="status" data-product-status></p>
+</section>
+
+<script>
+  import Swiper from 'swiper';
+  import { A11y, Navigation } from 'swiper/modules';
+
+  document.querySelectorAll('[data-products]').forEach((section) => {
+    const list = section.querySelector('[data-product-list]');
+    const controls = section.querySelector('[data-product-controls]');
+    const previous = section.querySelector('[data-product-prev]');
+    const next = section.querySelector('[data-product-next]');
+    const status = section.querySelector('[data-product-status]');
+    if (!(list instanceof HTMLElement) || !(previous instanceof HTMLElement) || !(next instanceof HTMLElement)) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const swiper = new Swiper(list, {
+      modules: [Navigation, A11y],
+      slidesPerView: 1.25,
+      spaceBetween: 12,
+      speed: motion.matches ? 0 : 300,
+      navigation: { prevEl: previous, nextEl: next },
+      a11y: { prevSlideMessage: 'Предыдущие товары', nextSlideMessage: 'Следующие товары', firstSlideMessage: 'Первый товар', lastSlideMessage: 'Последний товар', slideLabelMessage: '{{index}} из {{slidesLength}}' },
+      breakpoints: {
+        640: { slidesPerView: 2, slidesPerGroup: 2, spaceBetween: 16 },
+        1024: { slidesPerView: 4, slidesPerGroup: 4, spaceBetween: 16 },
+      },
+    });
+    motion.addEventListener('change', (event) => { swiper.params.speed = event.matches ? 0 : 300; });
+    if (controls instanceof HTMLElement) controls.hidden = false;
+    section.querySelectorAll('[data-product-link]').forEach((link) => link.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (status) status.textContent = 'Это пример товара. Страница товара пока не подключена.';
+    }));
+    section.querySelectorAll('[data-product-purchase]').forEach((purchase) => {
+      const add = purchase.querySelector('[data-add]');
+      const counter = purchase.querySelector('[data-counter]');
+      const quantity = purchase.querySelector('[data-quantity]');
+      let count = 0;
+      const render = () => {
+        if (add instanceof HTMLElement) add.hidden = count > 0;
+        if (counter instanceof HTMLElement) { counter.hidden = count === 0; counter.classList.toggle('flex', count > 0); }
+        if (quantity) quantity.textContent = String(count);
+        if (status) status.textContent = `${purchase.getAttribute('data-product-name')}: ${count > 0 ? `количество ${count}` : 'удалено из примера корзины'}`;
+      };
+      add?.querySelector('button')?.addEventListener('click', () => { count = 1; render(); purchase.querySelector('[data-increase]')?.focus(); });
+      purchase.querySelector('[data-decrease]')?.addEventListener('click', () => { count = Math.max(0, count - 1); render(); if (!count) add?.querySelector('button')?.focus(); });
+      purchase.querySelector('[data-increase]')?.addEventListener('click', () => { count++; render(); });
+    });
+  });
+</script>
+
+<style>
+  .products-slider:not(.swiper-initialized) { overflow-x: auto; }
+  .products-slider:not(.swiper-initialized) .swiper-wrapper { gap: 12px; }
+  .products-slider:not(.swiper-initialized) .swiper-slide { width: 80%; }
+  @media (min-width: 640px) {
+    .products-slider:not(.swiper-initialized) .swiper-wrapper { gap: 16px; }
+    .products-slider:not(.swiper-initialized) .swiper-slide { width: calc((100% - 16px) / 2); }
+  }
+  @media (min-width: 1024px) {
+    .products-slider:not(.swiper-initialized) .swiper-slide { width: calc((100% - 48px) / 4); }
+  }
+</style>
