@@ -65,7 +65,7 @@ import { buttonBase, buttonVariants } from './button-styles.js';
         const picture = document.createElement('div'); picture.className = 'flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-background p-2';
         if (item.image && item.image.startsWith('/')) { const img = document.createElement('img'); img.src = item.image; img.alt = ''; img.className = 'h-full w-full object-contain'; picture.append(img); }
         const body = document.createElement('div'); body.className = 'min-w-0 flex-1';
-        const title = document.createElement('p'); title.className = 'font-bold leading-tight'; title.textContent = item.name;
+        const title = document.createElement('a'); title.href = '/product/plita-osb-3-12/'; title.className = 'block font-bold leading-tight hover:text-primary hover:underline'; title.textContent = item.name;
         const unitPrice = document.createElement('p'); unitPrice.className = 'mt-2 text-sm text-text-muted'; unitPrice.textContent = `${price(item.price)} / ${item.unit || 'шт.'} · ${price(item.price * item.quantity)}`;
         const controls = document.createElement('div'); controls.className = 'mt-3 flex flex-wrap items-center justify-between gap-3';
         const stepper = document.createElement('div'); stepper.className = 'flex items-center rounded-lg border border-border-input';

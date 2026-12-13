@@ -7,13 +7,13 @@ import tileFasteners from '../assets/hero/tile-fasteners.png';
 import tileOsb from '../assets/hero/tile-osb.png';
 
 export const slides = [
-  { title: 'Листовые материалы', description: 'Плиты ОСБ и фанера для строительства и ремонта', image: boards, href: '/catalog/listovye-materialy/', cta: 'Смотреть товары' },
-  { title: 'Пиломатериалы', description: 'Брус и доска для строительства и ремонта', image: timber, href: '/catalog/pilomaterialy/', cta: 'Смотреть товары' },
+  { title: 'Листовые материалы', description: 'Плиты ОСБ и фанера для строительства и ремонта', image: boards, href: '/catalog/listovye-materialy/plity-osb/', cta: 'Смотреть товары' },
+  { title: 'Пиломатериалы', description: 'Брус и доска для строительства и ремонта', image: timber, href: '/catalog/listovye-materialy/plity-osb/', cta: 'Смотреть товары' },
 ];
 
 export const featureLinks = [
-  { title: 'Пиломатериалы', image: tileTimber, imageScale: 1.7, href: '/catalog/pilomaterialy/' },
-  { title: 'Строительные смеси', image: tileMix, imageScale: 1, href: '/catalog/stroitelnye-smesi/' },
-  { title: 'Крепёж', image: tileFasteners, imageScale: 1, href: '/catalog/krepezh/' },
+  { title: 'Пиломатериалы', image: tileTimber, imageScale: 1.7, href: '/catalog/listovye-materialy/plity-osb/' },
+  { title: 'Строительные смеси', image: tileMix, imageScale: 1, href: '/catalog/listovye-materialy/plity-osb/' },
+  { title: 'Крепёж', image: tileFasteners, imageScale: 1, href: '/catalog/listovye-materialy/plity-osb/' },
   { title: 'Как выбрать ОСБ', image: tileOsb, imageScale: 1.5, href: '/articles/kak-vybrat-osb/' },
 ];

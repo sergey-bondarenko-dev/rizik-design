@@ -13,7 +13,7 @@ import { categories, infoLinks } from '../data/navigation.js';
       <nav aria-label="Категории товаров в подвале">
         <h2 class="text-lg font-bold">Каталог</h2>
         <ul class="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-          {categories.map(category => <li><a href="/catalog/" data-footer-demo class="hover:text-primary hover:underline underline-offset-4">{category.title}</a></li>)}
+          {categories.map(category => <li><a href="/catalog/listovye-materialy/plity-osb/" class="hover:text-primary hover:underline underline-offset-4">{category.title}</a></li>)}
         </ul>
       </nav>
       <nav aria-label="Информация о магазине в подвале">
@@ -23,17 +23,7 @@ import { categories, infoLinks } from '../data/navigation.js';
         </ul>
       </nav>
     </div>
-    <p data-footer-status role="status" hidden class="mt-6 text-sm text-text-muted">Это пример ссылки. Страница появится позже.</p>
     <div class="mt-10 border-t border-border pt-5 text-sm text-text-muted">© {new Date().getFullYear()} Рыжик</div>
   </div>
 </footer>
 
-<script>
-  document.querySelectorAll('[data-footer]').forEach((footer) => {
-    footer.querySelectorAll('[data-footer-demo]').forEach((link) => link.addEventListener('click', (event) => {
-      event.preventDefault();
-      const status = footer.querySelector('[data-footer-status]');
-      if (status instanceof HTMLElement) status.hidden = false;
-    }));
-  });
-</script>

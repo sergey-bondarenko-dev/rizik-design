@@ -2,7 +2,7 @@
 import { ArrowUpRight, Package } from '@lucide/astro';
 import { Image } from 'astro:assets';
 import PurchaseControl from './PurchaseControl.astro';
-const { name, detail, category, image, price, unit, availability, compact = false, href = '/catalog/', productId } = Astro.props;
+const { name, detail, category, image, price, unit, availability, compact = false, href = '/product/plita-osb-3-12/', productId } = Astro.props;
 ---
 {price ? (
 <article class:list={['flex h-full flex-col rounded-xl bg-surface', compact ? 'p-3 sm:p-4' : 'p-4']}>

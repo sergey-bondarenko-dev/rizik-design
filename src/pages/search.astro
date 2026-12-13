@@ -56,7 +56,6 @@ const images = { osb, cement, screws, drill };
     const summary = page.querySelector('[data-search-summary]');
     const empty = page.querySelector('[data-search-empty]');
     const grid = page.querySelector('[data-search-grid]');
-    const status = page.querySelector('[data-search-link-status]');
     if (input instanceof HTMLInputElement) input.value = query;
     const matches = searchProducts.map(product => matchesSearch(product, query));
     const count = matches.filter(Boolean).length;
@@ -64,10 +63,5 @@ const images = { osb, cement, screws, drill };
     if (summary) summary.textContent = query ? `По запросу «${query}» найдено товаров: ${count}` : 'Введите название товара, чтобы начать поиск.';
     if (empty instanceof HTMLElement) empty.hidden = !query || count > 0;
     if (grid instanceof HTMLElement) grid.hidden = !count;
-    page.querySelectorAll('[data-product-link]').forEach(link => link.addEventListener('click', event => {
-      if (link.getAttribute('href') !== '/catalog/') return;
-      event.preventDefault();
-      if (status) status.textContent = 'Это пример товара. Страница товара пока не подключена.';
-    }));
   }
 </script>

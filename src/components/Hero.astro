@@ -33,7 +33,6 @@ const slideBackgrounds = await Promise.all(slides.map(slide => getImage({ src: s
     </div>}
     <p data-slide-status class="sr-only" aria-live="polite" aria-atomic="true"></p>
   </div>
-  <p data-hero-status role="status" hidden class="mt-2 text-sm text-text-muted">Это пример ссылки. Соответствующая страница появится позже.</p>
   <nav aria-label="Быстрые ссылки" class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
     {featureLinks.map(link => <a href={link.href} data-demo-link class="group relative flex min-h-24 items-start overflow-hidden rounded-xl bg-surface-muted p-4 text-text hover:opacity-90 lg:min-h-56 lg:p-5">
       <span aria-hidden="true" class="pointer-events-none absolute bottom-0 right-0 h-full w-[45%] overflow-hidden lg:h-[68%] lg:w-4/5">
@@ -83,13 +82,5 @@ const slideBackgrounds = await Promise.all(slides.map(slide => getImage({ src: s
       startX = null;
       startY = null;
     }, { passive: true });
-  });
-  const section = document.querySelector('[data-hero-carousel]')?.closest('section');
-  section?.querySelectorAll('a[href^="/catalog/"], a[href^="/articles/"]').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      const status = section.querySelector('[data-hero-status]');
-      if (status) status.hidden = false;
-    });
   });
 </script>

@@ -32,7 +32,7 @@ const secondary = `${buttonBase} ${buttonVariants.secondary} px-4 py-3`;
     <nav aria-label="Хлебные крошки" class="text-sm text-text-muted">
       <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
         <li><a href="/" class="underline underline-offset-4 hover:text-primary">Главная</a></li><li aria-hidden="true">/</li>
-        <li>Каталог</li><li aria-hidden="true">/</li><li>Листовые материалы</li><li aria-hidden="true">/</li>
+        <li><a href="/catalog/listovye-materialy/plity-osb/" class="underline underline-offset-4 hover:text-primary">Каталог</a></li><li aria-hidden="true">/</li><li><a href="/catalog/listovye-materialy/plity-osb/" class="underline underline-offset-4 hover:text-primary">Листовые материалы</a></li><li aria-hidden="true">/</li>
         <li aria-current="page" class="text-text">Плиты ОСБ</li>
       </ol>
     </nav>
@@ -52,7 +52,7 @@ const secondary = `${buttonBase} ${buttonVariants.secondary} px-4 py-3`;
         <div data-active-filters-wrapper hidden class="mt-4 flex-wrap items-center gap-2" aria-label="Выбранные фильтры"><div data-active-filters class="flex flex-wrap gap-2"></div><IconButton data-reset-active hidden label="Сбросить все фильтры" title="Сбросить все фильтры"><RotateCcw size={20} aria-hidden="true" /></IconButton></div>
         <div data-product-grid class="catalog-grid mt-5 grid grid-cols-1 gap-3 sm:gap-4">
           {products.map((product, index) => <div data-catalog-product data-index={index} data-price={product.price} data-thickness={product.thickness} data-size={product.size} data-brand={product.brand}>
-            <ProductCard compact name={`Плита ОСБ-3 ${product.thickness} мм, ${product.size} мм`} price={product.price.toLocaleString('ru-RU')} unit="шт." image={osb} productId={`osb-demo-${index}`} href={index === 1 ? '/product/plita-osb-3-12/' : '/catalog/'} />
+            <ProductCard compact name={`Плита ОСБ-3 ${product.thickness} мм, ${product.size} мм`} price={product.price.toLocaleString('ru-RU')} unit="шт." image={osb} productId={`osb-demo-${index}`} />
           </div>)}
         </div>
         <div data-empty hidden class="mt-5 rounded-xl bg-surface px-5 py-10 text-center"><p class="text-lg font-bold">По выбранным фильтрам ничего не найдено</p><p class="mt-2 text-text-muted">Попробуйте изменить параметры или сбросить фильтры.</p><button type="button" data-reset-empty class:list={[secondary, 'mt-5']}>Сбросить фильтры</button></div>
@@ -180,7 +180,6 @@ const secondary = `${buttonBase} ${buttonVariants.secondary} px-4 py-3`;
     mobile.addEventListener('input', updateDraftCount);
     dialog.querySelector('[data-reset-mobile]')?.addEventListener('click', () => { syncForm(mobile, emptyState()); updateDraftCount(); });
     dialog.querySelector('[data-apply-filters]')?.addEventListener('click', () => { active = formState(mobile); syncForm(desktop, active); currentPage = 1; render(); dialog.close(); });
-    page.querySelectorAll('[data-product-link]').forEach((link) => link.addEventListener('click', (event) => { if (link.getAttribute('href') !== '/catalog/') return; event.preventDefault(); if (status) status.textContent = 'Это пример товара. Страница товара пока не подключена.'; }));
     render();
   }
 </script>
