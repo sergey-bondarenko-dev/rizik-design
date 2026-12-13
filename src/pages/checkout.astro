@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import TextField from '../components/TextField.astro';
+import EmptyStateMascot from '../components/EmptyStateMascot.astro';
 import IconButton from '../components/IconButton.astro';
 import { Minus, Plus, Trash2 } from '@lucide/astro';
 import { buttonBase, buttonVariants } from '../components/button-styles.js';
@@ -17,7 +18,8 @@ const purchaseButton = `${buttonBase} ${buttonVariants.purchase} w-full px-5 py-
     <p class="mt-2 text-base text-text-muted lg:text-lg">Демонстрационное оформление: заказ и оплата не отправляются.</p>
 
     <section data-checkout-empty hidden class="mt-8 rounded-xl bg-surface px-5 py-10 text-center">
-      <h2 data-checkout-empty-title tabindex="-1" class="text-2xl font-bold">В корзине пока пусто</h2>
+      <EmptyStateMascot />
+      <h2 data-checkout-empty-title tabindex="-1" class="mt-4 text-2xl font-bold">В корзине пока пусто</h2>
       <p class="mt-3 text-text-muted">Добавьте товары, чтобы продолжить оформление.</p>
       <a href="/catalog/listovye-materialy/plity-osb/" class:list={[buttonBase, buttonVariants.primary, 'mt-6 px-5 py-3']}>Перейти в каталог</a>
     </section>

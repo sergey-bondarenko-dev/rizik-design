@@ -1,6 +1,7 @@
 ---
-import { X, ShoppingCart } from '@lucide/astro';
+import { X } from '@lucide/astro';
 import IconButton from './IconButton.astro';
+import EmptyStateMascot from './EmptyStateMascot.astro';
 import { buttonBase, buttonVariants } from './button-styles.js';
 ---
 <dialog data-cart-dialog aria-labelledby="cart-title" class="cart-drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none max-w-none bg-surface p-0 text-text shadow-xl backdrop:bg-text/40">
@@ -10,7 +11,7 @@ import { buttonBase, buttonVariants } from './button-styles.js';
       <IconButton data-cart-close label="Закрыть корзину"><X size={22} aria-hidden="true" /></IconButton>
     </div>
     <div data-cart-empty hidden class="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
-      <ShoppingCart size={36} strokeWidth={1.5} aria-hidden="true" class="text-text-muted" />
+      <EmptyStateMascot />
       <p class="mt-4 text-xl font-bold">В корзине пока пусто</p>
       <p class="mt-2 text-text-muted">Выберите товары в каталоге.</p>
       <a href="/catalog/listovye-materialy/plity-osb/" class:list={[buttonBase, buttonVariants.primary, 'mt-6 px-5 py-3']}>Перейти в каталог</a>

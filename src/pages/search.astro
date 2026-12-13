@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ProductCard from '../components/ProductCard.astro';
+import EmptyStateMascot from '../components/EmptyStateMascot.astro';
 import { buttonBase, buttonVariants } from '../components/button-styles.js';
 import { searchProducts } from '../data/search.js';
 import osb from '../assets/products/osb-generated.png';
@@ -30,7 +31,8 @@ const images = { osb, cement, screws, drill };
       </div>)}
     </div>
     <div data-search-empty hidden class="mt-5 rounded-xl bg-surface px-5 py-10 text-center">
-      <h2 class="text-xl font-bold">Ничего не найдено</h2>
+      <EmptyStateMascot />
+      <h2 class="mt-4 text-xl font-bold">Ничего не найдено</h2>
       <p class="mt-2 text-text-muted">Попробуйте другое название или измените запрос.</p>
       <a href="/catalog/listovye-materialy/plity-osb/" class:list={[buttonBase, buttonVariants.secondary, 'mt-5 px-5 py-3']}>Перейти в каталог</a>
     </div>

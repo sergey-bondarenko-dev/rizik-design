@@ -5,6 +5,7 @@ import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
 import ProductCard from '../../../components/ProductCard.astro';
 import CatalogFilters from '../../../components/CatalogFilters.astro';
+import EmptyStateMascot from '../../../components/EmptyStateMascot.astro';
 import IconButton from '../../../components/IconButton.astro';
 import { buttonBase, buttonVariants } from '../../../components/button-styles.js';
 import osb from '../../../assets/products/osb-generated.png';
@@ -55,7 +56,7 @@ const secondary = `${buttonBase} ${buttonVariants.secondary} px-4 py-3`;
             <ProductCard compact name={`Плита ОСБ-3 ${product.thickness} мм, ${product.size} мм`} price={product.price.toLocaleString('ru-RU')} unit="шт." image={osb} productId={`osb-demo-${index}`} />
           </div>)}
         </div>
-        <div data-empty hidden class="mt-5 rounded-xl bg-surface px-5 py-10 text-center"><p class="text-lg font-bold">По выбранным фильтрам ничего не найдено</p><p class="mt-2 text-text-muted">Попробуйте изменить параметры или сбросить фильтры.</p><button type="button" data-reset-empty class:list={[secondary, 'mt-5']}>Сбросить фильтры</button></div>
+        <div data-empty hidden class="mt-5 rounded-xl bg-surface px-5 py-10 text-center"><EmptyStateMascot /><p class="mt-4 text-lg font-bold">По выбранным фильтрам ничего не найдено</p><p class="mt-2 text-text-muted">Попробуйте изменить параметры или сбросить фильтры.</p><button type="button" data-reset-empty class:list={[secondary, 'mt-5']}>Сбросить фильтры</button></div>
         <nav data-pagination aria-label="Страницы каталога" class="mt-8 flex flex-wrap justify-center gap-2"></nav>
         <div class="mt-8 text-center" aria-label="Пример пагинации для большого каталога">
           <p class="mb-3 text-sm text-text-muted">Пример для большого количества страниц</p>
