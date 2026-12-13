@@ -1,111 +1,136 @@
 ---
-import { Search, Heart, ShoppingCart, UserRound, ChevronDown, X } from 'lucide-astro';
+import { Search, ShoppingCart, UserRound, Menu, X, ChevronRight, Phone } from '@lucide/astro';
 import IconButton from './IconButton.astro';
 
-// Пример структуры каталога; состав и названия разделов ещё не утверждены.
+// Категории предоставлены пользователем; подразделы — примеры.
 const categories = [
-  { title: 'Стройматериалы', groups: [
-    { title: 'Сухие смеси', items: ['Штукатурки', 'Шпаклёвки', 'Клеевые смеси'] },
-    { title: 'Изоляция', items: ['Теплоизоляция', 'Гидроизоляция', 'Звукоизоляция'] },
-    { title: 'Листовые материалы', items: ['Гипсокартон', 'Фанера', 'Плиты'] },
+  { title: 'Пиломатериалы', groups: [] },
+  { title: 'Металлопрокат', groups: [] },
+  { title: 'Листовые материалы', groups: [
+    { title: 'Древесные плиты', items: ['Плиты ОСБ', 'Фанера', 'ДСП', 'ДВП'] },
+    { title: 'Листовые материалы', items: ['Гипсокартон', 'Гипсоволокно'] },
   ] },
-  { title: 'Инструменты', groups: [
-    { title: 'Электроинструмент', items: ['Дрели', 'Шуруповёрты', 'Шлифовальные машины'] },
-    { title: 'Ручной инструмент', items: ['Молотки', 'Отвёртки', 'Пассатижи'] },
-    { title: 'Измерительный инструмент', items: ['Рулетки', 'Уровни', 'Угольники'] },
-  ] },
-  { title: 'Отделка', groups: [
-    { title: 'Краски и лаки', items: ['Краски', 'Грунтовки', 'Лаки'] },
-    { title: 'Покрытия', items: ['Напольные покрытия', 'Плитка', 'Обои'] },
-  ] },
-  { title: 'Крепёж', groups: [
-    { title: 'Крепёжные изделия', items: ['Саморезы', 'Гвозди', 'Болты и гайки'] },
-    { title: 'Монтаж', items: ['Дюбели', 'Анкеры', 'Крепёжные пластины'] },
-  ] },
-  { title: 'Сантехника', groups: [
-    { title: 'Сантехника', items: ['Смесители', 'Раковины', 'Комплектующие'] },
-    { title: 'Водоснабжение', items: ['Трубы', 'Фитинги', 'Запорная арматура'] },
-  ] },
-  { title: 'Электрика', groups: [
-    { title: 'Электроустановка', items: ['Розетки', 'Выключатели', 'Кабели'] },
-    { title: 'Освещение', items: ['Светильники', 'Лампы', 'Комплектующие'] },
-  ] },
-  { title: 'Дом и сад', groups: [
-    { title: 'Для сада', items: ['Садовый инструмент', 'Полив', 'Хозяйственные товары'] },
-  ] },
+  { title: 'Строительные смеси', groups: [{ title: 'Сухие смеси', items: ['Штукатурки', 'Шпаклёвки', 'Клеевые смеси'] }] },
+  { title: 'Поликарбонат', groups: [] },
+  { title: 'Инструмент', groups: [{ title: 'Инструмент', items: ['Дрели', 'Шуруповёрты', 'Молотки'] }] },
+  { title: 'Инженерные системы', groups: [] },
+  { title: 'Отделочные материалы', groups: [{ title: 'Отделочные материалы', items: ['Краски', 'Грунтовки', 'Плитка'] }] },
+  { title: 'Крепёж', groups: [{ title: 'Крепёж', items: ['Саморезы', 'Гвозди', 'Болты и гайки'] }] },
+  { title: 'Хозяйственные товары', groups: [] },
+];
+const infoLinks = [
+  { title: 'Доставка и оплата', href: '/#about' },
+  { title: 'О магазине', href: '/#about' },
+  { title: 'Контакты', href: '/#about' },
 ];
 ---
 <header data-header class="contents">
   <div class="sticky top-0 z-40 bg-surface">
-    <div class="mx-auto flex min-h-16 max-w-7xl items-center gap-3 px-4 py-3 sm:gap-6 sm:px-5 lg:px-8">
+    <div class="mx-auto flex min-h-14 max-w-7xl items-center gap-0 px-2 py-1 sm:px-4 lg:min-h-16 lg:gap-4 lg:px-8">
+      <span class="lg:hidden"><IconButton data-mobile-menu-open label="Открыть меню"><Menu size={23} aria-hidden="true" /></IconButton></span>
       <a href="/" class="shrink-0 text-xl font-black tracking-tight text-primary sm:text-2xl" aria-label="Рыжик — на главную">Рыжик</a>
-      <form data-search class="ml-auto flex min-w-0 max-w-xl flex-1 items-center rounded-xl border border-border-input bg-surface hover:border-text focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary" role="search">
+      <form data-search class="ml-auto hidden min-w-0 max-w-xl flex-1 items-center rounded-xl border border-border-input bg-surface hover:border-text focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary lg:flex" role="search">
         <label for="header-search" class="sr-only">Поиск товаров</label>
-        <input id="header-search" type="search" placeholder="Поиск товаров" class="min-w-0 flex-1 bg-transparent px-3 py-3 text-base text-text placeholder:text-text-muted focus:outline-none sm:px-4" />
+        <input id="header-search" type="search" placeholder="Поиск товаров" class="min-w-0 flex-1 bg-transparent px-3 py-2 text-base text-text placeholder:text-text-muted focus:outline-none" />
         <IconButton type="submit" label="Найти"><Search size={21} aria-hidden="true" /></IconButton>
       </form>
-      <div class="hidden items-center gap-2 sm:flex">
-        <IconButton label="Избранное"><Heart size={22} aria-hidden="true" /></IconButton>
-        <IconButton label="Личный кабинет"><UserRound size={22} aria-hidden="true" /></IconButton>
+      <span class="hidden items-center gap-2 whitespace-nowrap text-base font-bold text-text lg:flex"><Phone size={20} aria-hidden="true" />+7 (900) 123-45-67 <span class="sr-only">— пример</span></span>
+      <div class="ml-auto flex items-center gap-1 lg:ml-0 lg:gap-2">
+        <span class="lg:hidden"><IconButton data-mobile-search-open label="Открыть поиск"><Search size={22} aria-hidden="true" /></IconButton></span>
+        <span class="hidden lg:block"><IconButton label="Личный кабинет"><UserRound size={22} aria-hidden="true" /></IconButton></span>
         <IconButton label="Корзина, 3 товара — пример" badge={3}><ShoppingCart size={22} aria-hidden="true" /></IconButton>
       </div>
     </div>
-    <p data-search-message role="status" hidden class="mx-auto max-w-7xl px-4 pb-3 text-sm text-text-muted sm:px-5 lg:px-8">Поиск будет доступен на работающем сайте.</p>
+    <p data-search-message role="status" hidden class="mx-auto max-w-7xl px-4 pb-3 text-sm text-text-muted lg:px-8">Поиск будет доступен на работающем сайте.</p>
   </div>
-  <div class="relative z-30 bg-surface">
-    <nav aria-label="Категории товаров" class="mx-auto max-w-7xl px-4 sm:px-5 lg:px-8">
-      <ul class="flex flex-wrap items-center gap-x-6">
-        {categories.map((category, index) => <li><button type="button" data-category-trigger={index} aria-expanded="false" aria-controls={`category-menu-${index}`} class="flex min-h-12 items-center gap-1 text-sm font-bold text-text hover:text-primary aria-expanded:text-primary">{category.title}<ChevronDown size={15} aria-hidden="true" /></button></li>)}
-      </ul>
+
+  <div class="relative z-30 hidden bg-surface lg:block">
+    <nav aria-label="Основная навигация" class="mx-auto flex max-w-7xl items-center gap-8 px-8 pb-2">
+      <button type="button" data-catalog-toggle aria-expanded="false" aria-controls="desktop-catalog" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary-hover"><Menu size={20} aria-hidden="true" />Каталог</button>
+      {infoLinks.map(link => <a href={link.href} class="text-sm font-bold text-text hover:text-primary">{link.title}</a>)}
     </nav>
-    {categories.map((category, index) => <div id={`category-menu-${index}`} data-category-panel hidden class="absolute left-0 right-0 top-full max-h-[min(70vh,36rem)] overflow-y-auto border-b border-border bg-surface shadow-lg">
-      <div class="mx-auto max-w-7xl px-5 py-6 lg:px-8">
-        <div class="flex items-start justify-between gap-4"><div><h2 class="text-xl font-bold">{category.title}</h2><p class="mt-1 text-sm text-text-muted">Пример структуры каталога</p></div><IconButton data-close-menu label="Закрыть меню"><X size={20} aria-hidden="true" /></IconButton></div>
-        <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {category.groups.map(group => <section><h3 class="font-bold">{group.title}</h3><ul class="mt-3 space-y-3">{group.items.map(item => <li><a href="/#products" class="text-sm text-text-muted underline-offset-4 hover:text-primary hover:underline">{item}</a></li>)}</ul></section>)}
+    <div id="desktop-catalog" data-desktop-catalog hidden class="absolute inset-x-0 top-full bg-surface shadow-lg">
+      <div class="mx-auto grid max-h-[min(70vh,38rem)] max-w-7xl grid-cols-[19rem_1fr] overflow-y-auto px-8 py-5">
+        <div class="border-r border-border pr-5" aria-label="Категории каталога">
+          {categories.map((category, index) => <button type="button" data-category-trigger={index} aria-expanded={index === 0 ? 'true' : 'false'} aria-controls={`desktop-category-${index}`} class="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm hover:bg-background aria-expanded:bg-background aria-expanded:font-bold aria-expanded:text-primary">{category.title}<ChevronRight size={17} aria-hidden="true" /></button>)}
         </div>
-        <a href="/#catalog" class="mt-7 inline-block text-sm font-bold text-primary underline underline-offset-4">Все категории</a>
+        <div class="px-8 py-2">
+          {categories.map((category, index) => <section id={`desktop-category-${index}`} data-category-panel hidden={index !== 0}>
+            <h2 class="text-xl font-bold">{category.title}</h2>
+            <p class="mt-2 text-sm text-text-muted">{category.groups.length ? 'Подкатегории приведены для примера' : 'Подкатегории уточняются'}</p>
+            <div class="mt-6 grid gap-8 xl:grid-cols-2">{category.groups.map(group => <section><h3 class="font-bold">{group.title}</h3><ul class="mt-3 space-y-3">{group.items.map(item => <li><span class="text-sm text-text-muted">{item}</span></li>)}</ul></section>)}</div>
+          </section>)}
+        </div>
       </div>
-    </div>)}
+    </div>
   </div>
+
+  <dialog data-mobile-menu aria-labelledby="mobile-menu-title" class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-surface p-0 text-text backdrop:bg-text/40">
+    <div class="mx-auto flex h-full max-w-xl flex-col">
+      <div class="flex items-center justify-between px-3 py-1"><h2 id="mobile-menu-title" class="text-xl font-bold">Меню</h2><IconButton data-mobile-menu-close label="Закрыть меню"><X size={22} aria-hidden="true" /></IconButton></div>
+      <div class="overflow-y-auto px-3 pb-6">
+        <h3 class="mt-4 text-lg font-bold">Каталог</h3>
+        <div class="mt-2 divide-y divide-border">{categories.map(category => <details class="group"><summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-medium">{category.title}<ChevronRight class="shrink-0 transition-transform group-open:rotate-90" size={18} aria-hidden="true" /></summary><div class="pb-4 pl-3 text-sm text-text-muted">{category.groups.length ? category.groups.map(group => <div class="mb-3"><p class="font-bold text-text">{group.title}</p><ul class="mt-2 space-y-2">{group.items.map(item => <li>{item}</li>)}</ul></div>) : <p>Подкатегории уточняются</p>}</div></details>)}</div>
+        <nav aria-label="Информация о магазине" class="mt-6 flex flex-col items-start gap-4">{infoLinks.map(link => <a href={link.href} class="font-medium underline underline-offset-4">{link.title}</a>)}</nav>
+        <p class="mt-8 font-bold">+7 (900) 123-45-67</p><p class="mt-1 text-sm text-text-muted">Пример номера телефона</p>
+        <p class="mt-5 text-sm text-text-muted">Личный кабинет появится позднее.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog data-mobile-search aria-labelledby="mobile-search-title" class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-surface p-0 text-text backdrop:bg-text/40">
+    <div class="mx-auto max-w-xl px-3 py-1">
+      <div class="flex items-center justify-between"><h2 id="mobile-search-title" class="text-xl font-bold">Поиск товаров</h2><button type="button" data-mobile-search-close class="min-h-11 px-2 text-sm font-bold underline underline-offset-4">Закрыть</button></div>
+      <form data-search class="mt-5 flex items-center rounded-xl border border-border-input bg-surface focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary" role="search">
+        <label for="mobile-search-input" class="sr-only">Поиск товаров</label>
+        <input id="mobile-search-input" type="search" placeholder="Название товара" class="min-w-0 flex-1 bg-transparent px-3 py-2 text-base focus:outline-none" />
+        <IconButton type="submit" label="Найти"><Search size={21} aria-hidden="true" /></IconButton>
+      </form>
+      <p data-mobile-search-message role="status" hidden class="mt-4 text-sm text-text-muted">Поиск будет доступен на работающем сайте.</p>
+    </div>
+  </dialog>
 </header>
 
 <script>
   const header = document.querySelector('[data-header]');
   if (header) {
+    const catalogToggle = header.querySelector('[data-catalog-toggle]');
+    const catalog = header.querySelector('[data-desktop-catalog]');
     const triggers = [...header.querySelectorAll('[data-category-trigger]')];
     const panels = [...header.querySelectorAll('[data-category-panel]')];
-    const closeMenu = () => {
-      triggers.forEach((trigger) => trigger.setAttribute('aria-expanded', 'false'));
-      panels.forEach((panel) => { panel.hidden = true; });
+    const closeCatalog = () => { if (catalog) catalog.hidden = true; catalogToggle?.setAttribute('aria-expanded', 'false'); };
+    const selectCategory = (index) => {
+      triggers.forEach((trigger, i) => trigger.setAttribute('aria-expanded', String(i === index)));
+      panels.forEach((panel, i) => { panel.hidden = i !== index; });
     };
+    catalogToggle?.addEventListener('click', () => {
+      const open = catalog?.hidden;
+      if (catalog) catalog.hidden = !open;
+      catalogToggle.setAttribute('aria-expanded', String(open));
+    });
     triggers.forEach((trigger, index) => {
-      trigger.addEventListener('click', () => {
-        const wasOpen = trigger.getAttribute('aria-expanded') === 'true';
-        closeMenu();
-        if (!wasOpen) {
-          trigger.setAttribute('aria-expanded', 'true');
-          panels[index].hidden = false;
-        }
-      });
+      trigger.addEventListener('click', () => selectCategory(index));
+      trigger.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') selectCategory(index); });
     });
-    header.querySelectorAll('[data-close-menu]').forEach((button) => button.addEventListener('click', () => {
-      const current = triggers.find((trigger) => trigger.getAttribute('aria-expanded') === 'true');
-      closeMenu();
-      current?.focus();
-    }));
-    document.addEventListener('click', (event) => {
-      if (!header.contains(event.target)) closeMenu();
-    });
+    document.addEventListener('click', (event) => { if (!header.contains(event.target)) closeCatalog(); });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        const current = triggers.find((trigger) => trigger.getAttribute('aria-expanded') === 'true');
-        if (current) { closeMenu(); current.focus(); }
-      }
+      if (event.key === 'Escape' && catalog && !catalog.hidden) { closeCatalog(); catalogToggle?.focus(); }
     });
-    header.querySelector('[data-search]')?.addEventListener('submit', (event) => {
+    const menuDialog = header.querySelector('[data-mobile-menu]');
+    const searchDialog = header.querySelector('[data-mobile-search]');
+    const connectDialog = (dialog, openSelector, closeSelector, focusSelector) => {
+      const opener = header.querySelector(openSelector);
+      opener?.addEventListener('click', () => { closeCatalog(); dialog?.showModal(); dialog?.querySelector(focusSelector)?.focus(); });
+      dialog?.querySelector(closeSelector)?.addEventListener('click', () => dialog.close());
+      dialog?.addEventListener('close', () => opener?.focus());
+    };
+    connectDialog(menuDialog, '[data-mobile-menu-open]', '[data-mobile-menu-close]', '[data-mobile-menu-close]');
+    connectDialog(searchDialog, '[data-mobile-search-open]', '[data-mobile-search-close]', '#mobile-search-input');
+    header.querySelectorAll('[data-search]').forEach(form => form.addEventListener('submit', (event) => {
       event.preventDefault();
-      header.querySelector('[data-search-message]').hidden = false;
-    });
+      const message = form.closest('dialog')?.querySelector('[data-mobile-search-message]') || header.querySelector('[data-search-message]');
+      if (message) message.hidden = false;
+    }));
+    menuDialog?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => menuDialog.close()));
   }
 </script>

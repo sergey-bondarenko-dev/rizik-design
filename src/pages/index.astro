@@ -1,26 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
-import Button from '../components/Button.astro';
-import ProductCard from '../components/ProductCard.astro';
-import { ArrowUpRight, ArrowRight, Boxes, Paintbrush, Hammer, Ruler, Truck, CreditCard } from 'lucide-astro';
-import mascot from '../../logo.jpg';
-const categories = [
-  { n:'01', title:'Стройматериалы', desc:'Для прочной основы', icon: Boxes },
-  { n:'02', title:'Отделка и ремонт', desc:'Для новых идей', icon: Paintbrush },
-  { n:'03', title:'Инструменты', desc:'Для работы руками', icon: Hammer },
-  { n:'04', title:'Всё для дома', desc:'Для полезных мелочей', icon: Ruler },
-];
-const products = [
-  { category:'Стройматериалы', name:'Сухая строительная смесь', detail:'Пример карточки товара' },
-  { category:'Отделка', name:'Краска для внутренних работ', detail:'Пример карточки товара' },
-  { category:'Инструменты', name:'Набор ручного инструмента', detail:'Пример карточки товара' },
-  { category:'Крепёж', name:'Крепёж для строительных работ', detail:'Пример карточки товара' },
-];
 ---
-<Layout><Header /><main>
-<section class="mx-auto max-w-7xl px-5 pb-12 pt-6 lg:px-8 lg:pb-20"><div class="grid overflow-hidden rounded-2xl bg-[#e8e9df] lg:grid-cols-[1.05fr_.95fr]"><div class="flex flex-col items-start justify-center px-7 py-12 sm:px-12 lg:px-16 lg:py-20"><p class="mb-7 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-primary"><span class="h-2 w-2 rounded-full bg-primary"></span> Всё для ваших идей</p><h1 class="max-w-xl text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">Строить, ремонтировать, <span class="text-primary">обустраивать.</span></h1><p class="mt-6 max-w-md text-base leading-relaxed text-text-muted sm:text-lg">Товары для больших планов и небольших дел — в одном понятном каталоге.</p><div class="mt-8"><Button href="#catalog">Перейти в каталог <ArrowRight size={17} /></Button></div><p class="mt-10 text-xs font-bold uppercase tracking-wider text-text-muted">От первой идеи до готового результата</p></div><div class="relative min-h-80 overflow-hidden bg-[#dfdfd1] lg:min-h-[500px]"><img src={mascot.src} alt="Персонаж «Рыжика» в строительной каске" class="absolute inset-0 h-full w-full object-cover object-[center_30%]" /><div class="absolute bottom-5 left-5 rounded-lg bg-surface px-4 py-3 text-xs font-bold shadow-sm">Привет! Я Рыжик <span class="text-primary">✳</span></div></div></div></section>
-<section id="catalog" class="mx-auto max-w-7xl px-5 pb-16 lg:px-8 lg:pb-24"><div class="mb-8 flex items-end justify-between gap-5"><div><p class="mb-3 text-xs font-bold uppercase tracking-[.16em] text-primary">С чего начнём?</p><h2 class="text-3xl font-black tracking-tight sm:text-4xl">Всё по своим местам</h2><p class="mt-3 text-text-muted">Выберите раздел для вашей задачи.</p></div><span class="hidden text-sm font-bold text-text-muted sm:block">Категории для примера ↗</span></div><div class="grid grid-cols-2 gap-3 lg:grid-cols-4">{categories.map(({n,title,desc,icon: Icon}) => <a href="#products" class="group flex min-h-48 flex-col rounded-xl border border-border bg-surface p-5 transition-colors hover:border-primary sm:min-h-56 sm:p-6"><div class="flex items-start justify-between"><span class="rounded-lg bg-background p-3 text-primary"><Icon size={25} strokeWidth={1.5} /></span><span class="text-xs font-bold text-text-muted">{n}</span></div><div class="mt-auto pt-8"><h3 class="font-bold sm:text-lg">{title}</h3><p class="mt-1 text-sm text-text-muted">{desc}</p></div></a>)}</div></section>
-<section id="products" class="bg-[#efeee8] py-16 lg:py-24"><div class="mx-auto max-w-7xl px-5 lg:px-8"><div class="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p class="mb-3 text-xs font-bold uppercase tracking-[.16em] text-primary">Для вашего проекта</p><h2 class="text-3xl font-black tracking-tight sm:text-4xl">Товары крупным планом</h2><p class="mt-3 text-text-muted">Примеры того, как может выглядеть каталог.</p></div><a href="#catalog" class="flex items-center gap-2 text-sm font-bold text-primary">К категориям <ArrowUpRight size={16} /></a></div><div class="grid grid-cols-2 gap-3 lg:grid-cols-4">{products.map((product) => <ProductCard {...product} />)}</div><p class="mt-5 text-xs text-text-muted">Названия, категории и изображения представлены для демонстрации дизайна.</p></div></section>
-<section id="about" class="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24"><div class="grid gap-8 rounded-2xl bg-[#263c35] p-8 text-white sm:p-12 lg:grid-cols-2 lg:p-16"><div><p class="mb-5 text-xs font-bold uppercase tracking-[.16em] text-[#f3b49c]">Рядом с вашим проектом</p><h2 class="max-w-lg text-3xl font-black leading-tight tracking-tight sm:text-4xl">Хороший результат начинается с подходящих материалов.</h2><p class="mt-5 max-w-md leading-relaxed text-white/75">Выбирайте нужное для ремонта, строительства и обустройства дома.</p></div><div class="grid content-center gap-3 sm:grid-cols-2"><div class="rounded-xl border border-white/20 p-5"><Truck class="mb-5 text-[#f3b49c]" size={26} /><h3 class="font-bold">Доставка</h3><p class="mt-2 text-sm text-white/70">Планируется для заказов на сайте.</p></div><div class="rounded-xl border border-white/20 p-5"><CreditCard class="mb-5 text-[#f3b49c]" size={26} /><h3 class="font-bold">Онлайн-оплата</h3><p class="mt-2 text-sm text-white/70">Планируется при оформлении заказа.</p></div></div></div></section>
-</main><footer class="border-t border-border bg-surface"><div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-text-muted lg:px-8"><span class="text-lg font-black text-text"><span class="text-primary">●</span> рыжик.</span><span>Визуальная концепция · Предварительные материалы</span></div></footer></Layout>
+
+<Layout>
+  <Header />
+  <main class="min-h-screen" aria-label="Содержимое страницы"></main>
+</Layout>
