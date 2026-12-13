@@ -6,4 +6,4 @@ export const buttonVariants = {
   ghost: 'bg-transparent text-text [&:not(:disabled):hover]:bg-background',
 };
 
-export const buttonBase = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60';
+export const buttonBase = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg text-base font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60';

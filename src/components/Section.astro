@@ -1,0 +1,29 @@
+---
+const { id, title, description, contained = false, spaced = true, class: className = '', ...attributes } = Astro.props;
+---
+<section id={id} aria-labelledby={`${id}-title`} {...attributes} class:list={['content-section', { 'content-section--container': !contained, 'content-section--spaced': spaced }, className]}>
+  <div class="content-section__heading">
+    <div>
+      <h2 id={`${id}-title`} class="content-section__title">{title}</h2>
+      {description && <p class="content-section__description">{description}</p>}
+    </div>
+    {Astro.slots.has('actions') && <slot name="actions" />}
+  </div>
+  <slot />
+</section>
+
+<style>
+  .content-section { scroll-margin-top: 6rem; }
+  .content-section--container { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: 0.75rem; }
+  .content-section--spaced { margin-top: 2.5rem; }
+  .content-section__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+  .content-section__title { font-size: 1.875rem; line-height: 1.2; font-weight: 700; }
+  .content-section__description { margin-top: 0.5rem; font-size: 1.125rem; color: var(--color-text-muted); }
+  @media (min-width: 640px) {
+    .content-section--container { padding-inline: 1.25rem; }
+    .content-section--spaced { margin-top: 3rem; }
+    .content-section__title { font-size: 2.25rem; }
+    .content-section__description { font-size: 1.25rem; }
+  }
+  @media (min-width: 1024px) { .content-section--container { padding-inline: 2rem; } }
+</style>

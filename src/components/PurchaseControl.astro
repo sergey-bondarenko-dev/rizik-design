@@ -1,0 +1,58 @@
+---
+import { Minus, Plus, ShoppingCart } from '@lucide/astro';
+import IconButton from './IconButton.astro';
+import { buttonBase, buttonVariants } from './button-styles.js';
+const { name, unit = 'шт.', showNotice = false } = Astro.props;
+---
+<div data-purchase-control data-name={name} data-unit={unit}>
+  <button type="button" data-purchase-add class:list={[buttonBase, buttonVariants.purchase, 'w-full px-3 py-3']}><ShoppingCart size={19} aria-hidden="true" />В корзину</button>
+  <div data-purchase-counter hidden class="purchase-counter">
+    <div class="purchase-quantity" role="group" aria-label={`Количество товара в корзине: ${name}`}>
+      <IconButton data-purchase-minus label={`Уменьшить количество: ${name}`}><Minus size={20} aria-hidden="true" /></IconButton>
+      <output data-purchase-quantity class="px-1 text-center text-sm font-bold" aria-live="polite">1 {unit}</output>
+      <IconButton data-purchase-plus label={`Увеличить количество: ${name}`}><Plus size={20} aria-hidden="true" /></IconButton>
+    </div>
+    <IconButton data-purchase-cart label="Перейти в корзину" title="Перейти в корзину" variant="purchase"><ShoppingCart size={20} aria-hidden="true" /></IconButton>
+  </div>
+  <p data-purchase-status role="status" class:list={['mt-3 text-sm text-text-muted', { 'sr-only': !showNotice }]}>{showNotice ? 'Корзина показана для примера.' : ''}</p>
+  <p data-cart-unavailable hidden class="mt-3 text-sm text-text-muted">Страница корзины пока не подключена.</p>
+</div>
+
+<style>
+  [data-purchase-control] { container-type: inline-size; }
+  .purchase-counter:not([hidden]) { display: flex; gap: 0.5rem; }
+  .purchase-quantity { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: space-between; border: 1px solid var(--color-border-input); border-radius: 0.5rem; }
+  [data-purchase-add][hidden] { display: none; }
+  @container (max-width: 11.5rem) {
+    .purchase-counter:not([hidden]) { flex-wrap: wrap; }
+    .purchase-quantity { flex-basis: 100%; }
+    .purchase-counter :global([data-purchase-cart]) { width: 100%; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-purchase-control]').forEach((control) => {
+    const add = control.querySelector('[data-purchase-add]');
+    const counter = control.querySelector('[data-purchase-counter]');
+    const minus = control.querySelector('[data-purchase-minus]');
+    const plus = control.querySelector('[data-purchase-plus]');
+    const cart = control.querySelector('[data-purchase-cart]');
+    const quantity = control.querySelector('[data-purchase-quantity]');
+    const status = control.querySelector('[data-purchase-status]');
+    const unavailable = control.querySelector('[data-cart-unavailable]');
+    const unit = control.getAttribute('data-unit') || 'шт.';
+    const name = control.getAttribute('data-name') || '';
+    let count = 0;
+    const render = () => {
+      if (add instanceof HTMLElement) add.hidden = count > 0;
+      if (counter instanceof HTMLElement) counter.hidden = count === 0;
+      if (quantity) quantity.textContent = `${count} ${unit}`;
+      if (status) status.textContent = count ? `Пример корзины: ${name} — ${count} ${unit}` : 'Корзина показана для примера.';
+      if (!count && unavailable instanceof HTMLElement) unavailable.hidden = true;
+    };
+    add?.addEventListener('click', () => { count = 1; render(); if (plus instanceof HTMLElement) plus.focus(); });
+    plus?.addEventListener('click', () => { count++; render(); });
+    minus?.addEventListener('click', () => { count = Math.max(0, count - 1); render(); if (!count && add instanceof HTMLElement) add.focus(); });
+    cart?.addEventListener('click', () => { if (unavailable instanceof HTMLElement) unavailable.hidden = false; if (status) status.textContent = 'Страница корзины пока не подключена.'; });
+  });
+</script>

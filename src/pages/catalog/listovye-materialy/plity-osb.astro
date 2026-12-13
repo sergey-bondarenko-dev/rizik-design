@@ -47,12 +47,12 @@ const secondary = `${buttonBase} ${buttonVariants.secondary} px-4 py-3`;
         <div class="flex flex-wrap items-end justify-between gap-3">
           <button type="button" data-open-filters class:list={[secondary, 'lg:hidden']}><SlidersHorizontal size={19} aria-hidden="true" />Фильтры <span data-filter-count></span></button>
           <p data-result-count role="status" class="order-3 w-full text-sm text-text-muted sm:order-none sm:w-auto">12 товаров</p>
-          <div class="relative min-w-0 max-w-52 flex-1 sm:flex-none"><label for="catalog-sort" class="sr-only">Сортировка</label><select id="catalog-sort" data-sort class="min-h-11 w-full appearance-none rounded-xl border border-border-input bg-surface py-2 pl-3 pr-10 text-sm"><option value="popular">По популярности</option><option value="cheap">Сначала дешевле</option><option value="expensive">Сначала дороже</option></select><ChevronDown size={18} aria-hidden="true" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" /></div>
+          <div class="relative min-w-0 max-w-52 flex-1 sm:flex-none"><label for="catalog-sort" class="sr-only">Сортировка</label><select id="catalog-sort" data-sort class="min-h-11 w-full appearance-none rounded-xl border border-border-input bg-surface py-2 pl-3 pr-10 text-sm lg:text-base"><option value="popular">По популярности</option><option value="cheap">Сначала дешевле</option><option value="expensive">Сначала дороже</option></select><ChevronDown size={18} aria-hidden="true" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" /></div>
         </div>
         <div data-active-filters-wrapper hidden class="mt-4 flex-wrap items-center gap-2" aria-label="Выбранные фильтры"><div data-active-filters class="flex flex-wrap gap-2"></div><IconButton data-reset-active hidden label="Сбросить все фильтры" title="Сбросить все фильтры"><RotateCcw size={20} aria-hidden="true" /></IconButton></div>
         <div data-product-grid class="catalog-grid mt-5 grid grid-cols-1 gap-3 sm:gap-4">
           {products.map((product, index) => <div data-catalog-product data-index={index} data-price={product.price} data-thickness={product.thickness} data-size={product.size} data-brand={product.brand}>
-            <ProductCard compact name={`Плита ОСБ-3 ${product.thickness} мм, ${product.size} мм`} price={product.price.toLocaleString('ru-RU')} unit="шт." image={osb} />
+            <ProductCard compact name={`Плита ОСБ-3 ${product.thickness} мм, ${product.size} мм`} price={product.price.toLocaleString('ru-RU')} unit="шт." image={osb} href={index === 1 ? '/product/plita-osb-3-12/' : '/catalog/'} />
           </div>)}
         </div>
         <div data-empty hidden class="mt-5 rounded-xl bg-surface px-5 py-10 text-center"><p class="text-lg font-bold">По выбранным фильтрам ничего не найдено</p><p class="mt-2 text-text-muted">Попробуйте изменить параметры или сбросить фильтры.</p><button type="button" data-reset-empty class:list={[secondary, 'mt-5']}>Сбросить фильтры</button></div>
@@ -180,14 +180,7 @@ const secondary = `${buttonBase} ${buttonVariants.secondary} px-4 py-3`;
     mobile.addEventListener('input', updateDraftCount);
     dialog.querySelector('[data-reset-mobile]')?.addEventListener('click', () => { syncForm(mobile, emptyState()); updateDraftCount(); });
     dialog.querySelector('[data-apply-filters]')?.addEventListener('click', () => { active = formState(mobile); syncForm(desktop, active); currentPage = 1; render(); dialog.close(); });
-    page.querySelectorAll('[data-product-link]').forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); if (status) status.textContent = 'Это пример товара. Страница товара пока не подключена.'; }));
-    page.querySelectorAll('[data-product-purchase]').forEach((purchase) => {
-      const add = purchase.querySelector('[data-add]'); const counter = purchase.querySelector('[data-counter]'); const quantity = purchase.querySelector('[data-quantity]'); let count = 0;
-      const update = () => { if (add instanceof HTMLElement) add.hidden = count > 0; if (counter instanceof HTMLElement) { counter.hidden = !count; counter.classList.toggle('flex', count > 0); } if (quantity) quantity.textContent = String(count); if (status) status.textContent = `Пример корзины: ${purchase.getAttribute('data-product-name')} — ${count} шт.`; };
-      add?.querySelector('button')?.addEventListener('click', () => { count = 1; update(); purchase.querySelector('[data-increase]')?.focus(); });
-      purchase.querySelector('[data-increase]')?.addEventListener('click', () => { count++; update(); });
-      purchase.querySelector('[data-decrease]')?.addEventListener('click', () => { count = Math.max(0, count - 1); update(); if (!count) add?.querySelector('button')?.focus(); });
-    });
+    page.querySelectorAll('[data-product-link]').forEach((link) => link.addEventListener('click', (event) => { if (link.getAttribute('href') !== '/catalog/') return; event.preventDefault(); if (status) status.textContent = 'Это пример товара. Страница товара пока не подключена.'; }));
     render();
   }
 </script>

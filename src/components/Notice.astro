@@ -9,5 +9,5 @@ const current = variants[variant] || variants.success;
 ---
 <div role={live ? (variant === 'danger' ? 'alert' : 'status') : undefined} class:list={['border-l-4 bg-surface px-4 py-3 text-text', current.border]}>
   <p class="font-bold">{title || current.label}</p>
-  <div class="mt-1 text-sm leading-relaxed"><slot /></div>
+  <div class="mt-1 text-base leading-relaxed lg:text-lg"><slot /></div>
 </div>

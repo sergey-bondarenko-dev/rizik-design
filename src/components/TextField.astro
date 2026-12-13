@@ -3,7 +3,7 @@ const { id, label, name = id, type = 'text', placeholder, value, hint, error, di
 const descriptionId = hint || error ? `${id}-description` : undefined;
 ---
 <div>
-  <label for={id} class="block text-sm font-bold text-text">{label}{required && <span aria-hidden="true"> *</span>}</label>
+  <label for={id} class="block text-base font-bold text-text">{label}{required && <span aria-hidden="true"> *</span>}</label>
   <input
     id={id} name={name} type={type} placeholder={placeholder} value={value}
     disabled={disabled} required={required}
@@ -13,5 +13,5 @@ const descriptionId = hint || error ? `${id}-description` : undefined;
       error ? 'border-danger' : 'border-border-input',
     ]}
   />
-  {(error || hint) && <p id={descriptionId} class:list={['mt-2 text-sm', error ? 'text-danger' : 'text-text-muted']}>{error || hint}</p>}
+  {(error || hint) && <p id={descriptionId} class:list={['mt-2 text-sm lg:text-base', error ? 'text-danger' : 'text-text-muted']}>{error || hint}</p>}
 </div>

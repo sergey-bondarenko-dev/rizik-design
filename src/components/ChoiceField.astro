@@ -3,7 +3,7 @@ const { id, label, name = id, value = 'yes', checked = false, disabled = false, 
 const isSwitch = variant === 'switch';
 ---
 <div>
-  <label for={id} class:list={['inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm text-text', disabled && 'cursor-not-allowed text-text-muted']}>
+  <label for={id} class:list={['inline-flex min-h-11 cursor-pointer items-center gap-3 text-base text-text', disabled && 'cursor-not-allowed text-text-muted']}>
     {isSwitch ? (
       <span class="relative inline-flex shrink-0 items-center">
         <input id={id} name={name} value={value} type="checkbox" role="switch" checked={checked} disabled={disabled} aria-describedby={hint ? `${id}-hint` : undefined} class="peer h-6 w-11 cursor-pointer appearance-none rounded-full border border-text-muted bg-surface transition-colors checked:border-primary checked:bg-primary disabled:cursor-not-allowed disabled:opacity-50" />
@@ -14,5 +14,5 @@ const isSwitch = variant === 'switch';
     )}
     <span>{label}</span>
   </label>
-  {hint && <p id={`${id}-hint`} class="ml-8 text-sm text-text-muted">{hint}</p>}
+  {hint && <p id={`${id}-hint`} class="ml-8 text-sm text-text-muted lg:text-base">{hint}</p>}
 </div>
