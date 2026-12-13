@@ -1,0 +1,193 @@
+---
+import { SlidersHorizontal, X, RotateCcw, ChevronDown } from '@lucide/astro';
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import CatalogFilters from '../../../components/CatalogFilters.astro';
+import IconButton from '../../../components/IconButton.astro';
+import { buttonBase, buttonVariants } from '../../../components/button-styles.js';
+import osb from '../../../assets/products/osb-generated.png';
+
+const products = [
+  { thickness: 9, size: '1250 × 2500', brand: 'Пример A', price: 690 },
+  { thickness: 12, size: '1250 × 2500', brand: 'Пример B', price: 850 },
+  { thickness: 15, size: '1250 × 2500', brand: 'Пример A', price: 1120 },
+  { thickness: 18, size: '1250 × 2500', brand: 'Пример C', price: 1390 },
+  { thickness: 22, size: '1250 × 2500', brand: 'Пример B', price: 1680 },
+  { thickness: 9, size: '1220 × 2440', brand: 'Пример C', price: 730 },
+  { thickness: 12, size: '1220 × 2440', brand: 'Пример A', price: 920 },
+  { thickness: 15, size: '1220 × 2440', brand: 'Пример B', price: 1190 },
+  { thickness: 18, size: '1220 × 2440', brand: 'Пример A', price: 1450 },
+  { thickness: 22, size: '1220 × 2440', brand: 'Пример C', price: 1720 },
+  { thickness: 12, size: '1250 × 2500', brand: 'Пример C', price: 890 },
+  { thickness: 18, size: '1250 × 2500', brand: 'Пример B', price: 1420 },
+];
+const primary = `${buttonBase} ${buttonVariants.primary} px-4 py-3`;
+const secondary = `${buttonBase} ${buttonVariants.secondary} px-4 py-3`;
+---
+<Layout title="Плиты ОСБ — Рыжик">
+  <Header />
+  <main class="mx-auto max-w-7xl px-3 pb-16 pt-5 sm:px-5 lg:px-8 lg:pt-8" data-catalog-page>
+    <nav aria-label="Хлебные крошки" class="text-sm text-text-muted">
+      <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <li><a href="/" class="underline underline-offset-4 hover:text-primary">Главная</a></li><li aria-hidden="true">/</li>
+        <li>Каталог</li><li aria-hidden="true">/</li><li>Листовые материалы</li><li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-text">Плиты ОСБ</li>
+      </ol>
+    </nav>
+    <h1 class="mt-6 text-3xl font-bold sm:text-4xl">Плиты ОСБ</h1>
+    <p class="mt-2 text-base text-text-muted sm:text-lg">Демонстрационные товары и цены</p>
+    <div class="mt-8 grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <aside class="hidden self-start rounded-xl bg-surface p-5 lg:block" aria-labelledby="desktop-filter-title">
+        <div class="mb-5 flex items-center justify-between gap-3"><h2 id="desktop-filter-title" class="text-xl font-bold">Фильтры</h2><IconButton data-reset-desktop hidden label="Сбросить фильтры" title="Сбросить фильтры"><RotateCcw size={20} aria-hidden="true" /></IconButton></div>
+        <form data-desktop-filters><CatalogFilters prefix="desktop" /></form>
+      </aside>
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <button type="button" data-open-filters class:list={[secondary, 'lg:hidden']}><SlidersHorizontal size={19} aria-hidden="true" />Фильтры <span data-filter-count></span></button>
+          <p data-result-count role="status" class="order-3 w-full text-sm text-text-muted sm:order-none sm:w-auto">12 товаров</p>
+          <div class="relative min-w-0 max-w-52 flex-1 sm:flex-none"><label for="catalog-sort" class="sr-only">Сортировка</label><select id="catalog-sort" data-sort class="min-h-11 w-full appearance-none rounded-xl border border-border-input bg-surface py-2 pl-3 pr-10 text-sm"><option value="popular">По популярности</option><option value="cheap">Сначала дешевле</option><option value="expensive">Сначала дороже</option></select><ChevronDown size={18} aria-hidden="true" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" /></div>
+        </div>
+        <div data-active-filters-wrapper hidden class="mt-4 flex-wrap items-center gap-2" aria-label="Выбранные фильтры"><div data-active-filters class="flex flex-wrap gap-2"></div><IconButton data-reset-active hidden label="Сбросить все фильтры" title="Сбросить все фильтры"><RotateCcw size={20} aria-hidden="true" /></IconButton></div>
+        <div data-product-grid class="catalog-grid mt-5 grid grid-cols-1 gap-3 sm:gap-4">
+          {products.map((product, index) => <div data-catalog-product data-index={index} data-price={product.price} data-thickness={product.thickness} data-size={product.size} data-brand={product.brand}>
+            <ProductCard compact name={`Плита ОСБ-3 ${product.thickness} мм, ${product.size} мм`} price={product.price.toLocaleString('ru-RU')} unit="шт." image={osb} />
+          </div>)}
+        </div>
+        <div data-empty hidden class="mt-5 rounded-xl bg-surface px-5 py-10 text-center"><p class="text-lg font-bold">По выбранным фильтрам ничего не найдено</p><p class="mt-2 text-text-muted">Попробуйте изменить параметры или сбросить фильтры.</p><button type="button" data-reset-empty class:list={[secondary, 'mt-5']}>Сбросить фильтры</button></div>
+        <nav data-pagination aria-label="Страницы каталога" class="mt-8 flex flex-wrap justify-center gap-2"></nav>
+        <div class="mt-8 text-center" aria-label="Пример пагинации для большого каталога">
+          <p class="mb-3 text-sm text-text-muted">Пример для большого количества страниц</p>
+          <div class="flex flex-wrap justify-center gap-2" aria-hidden="true">
+            <span class="inline-flex h-11 min-w-11 items-center justify-center rounded-lg bg-primary font-bold text-primary-foreground">1</span>
+            <span class="inline-flex h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface font-bold">2</span>
+            <span class="inline-flex h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface font-bold">3</span>
+            <span class="inline-flex h-11 min-w-11 items-center justify-center">…</span>
+            <span class="inline-flex h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface font-bold">19</span>
+            <span class="inline-flex h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface font-bold">20</span>
+          </div>
+        </div>
+        <p data-catalog-status role="status" class="mt-4 text-sm text-text-muted"></p>
+      </div>
+    </div>
+  </main>
+  <Footer />
+  <dialog data-filter-dialog aria-labelledby="mobile-filter-title" class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(100%,25rem)] max-w-none bg-surface p-0 text-text shadow-xl backdrop:bg-text/40">
+    <div class="flex h-full flex-col">
+      <div class="flex items-center justify-between border-b border-border px-4 py-3"><h2 id="mobile-filter-title" class="text-xl font-bold">Фильтры</h2><IconButton data-close-filters label="Закрыть фильтры"><X size={22} aria-hidden="true" /></IconButton></div>
+      <form data-mobile-filters class="flex-1 overflow-y-auto p-4"><CatalogFilters prefix="mobile" /></form>
+      <div class="flex items-center gap-3 border-t border-border p-4"><IconButton data-reset-mobile hidden variant="secondary" label="Сбросить фильтры" title="Сбросить фильтры"><RotateCcw size={20} aria-hidden="true" /></IconButton><button type="button" data-apply-filters class:list={[primary, 'flex-1']}><span data-apply-label>Показать товары</span></button></div>
+    </div>
+  </dialog>
+</Layout>
+
+<style>
+  @media (min-width: 390px) { .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
+
+<script>
+  const page = document.querySelector('[data-catalog-page]');
+  const desktop = document.querySelector('[data-desktop-filters]');
+  const mobile = document.querySelector('[data-mobile-filters]');
+  const dialog = document.querySelector('[data-filter-dialog]');
+  if (page && desktop instanceof HTMLFormElement && mobile instanceof HTMLFormElement && dialog instanceof HTMLDialogElement) {
+    const grid = page.querySelector('[data-product-grid]');
+    const products = [...page.querySelectorAll('[data-catalog-product]')];
+    const resultCount = page.querySelector('[data-result-count]');
+    const activeFilters = page.querySelector('[data-active-filters]');
+    const activeFiltersWrapper = page.querySelector('[data-active-filters-wrapper]');
+    const filterCount = page.querySelector('[data-filter-count]');
+    const pagination = page.querySelector('[data-pagination]');
+    const empty = page.querySelector('[data-empty]');
+    const sort = page.querySelector('[data-sort]');
+    const status = page.querySelector('[data-catalog-status]');
+    const applyLabel = dialog.querySelector('[data-apply-label]');
+    const opener = page.querySelector('[data-open-filters]');
+    const resetDesktop = page.querySelector('[data-reset-desktop]');
+    const resetActiveButton = page.querySelector('[data-reset-active]');
+    const resetMobile = dialog.querySelector('[data-reset-mobile]');
+    const formState = (form) => {
+      const data = new FormData(form);
+      return { min: String(data.get('min') || ''), max: String(data.get('max') || ''), thickness: data.getAll('thickness').map(String), size: data.getAll('size').map(String), brand: data.getAll('brand').map(String) };
+    };
+    const syncForm = (form, state) => {
+      form.querySelectorAll('input').forEach((input) => {
+        if (input.type === 'checkbox') input.checked = state[input.name].includes(input.value);
+        else input.value = state[input.name];
+      });
+    };
+    const emptyState = () => ({ min: '', max: '', thickness: [], size: [], brand: [] });
+    let active = emptyState();
+    let currentPage = 1;
+    const perPage = 6;
+    const matching = (state) => products.filter((product) => {
+      const price = Number(product.dataset.price);
+      return (!state.min || price >= Number(state.min)) && (!state.max || price <= Number(state.max)) &&
+        (!state.thickness.length || state.thickness.includes(product.dataset.thickness)) &&
+        (!state.size.length || state.size.includes(product.dataset.size)) && (!state.brand.length || state.brand.includes(product.dataset.brand));
+    });
+    const hasFilters = (state) => Boolean(state.min || state.max || state.thickness.length || state.size.length || state.brand.length);
+    const updateDraftCount = () => { const draft = formState(mobile); if (applyLabel) applyLabel.textContent = `Показать товары (${matching(draft).length})`; if (resetMobile instanceof HTMLElement) resetMobile.hidden = !hasFilters(draft); };
+    const render = () => {
+      let shown = matching(active);
+      if (sort instanceof HTMLSelectElement && sort.value !== 'popular') shown.sort((a, b) => sort.value === 'cheap' ? Number(a.dataset.price) - Number(b.dataset.price) : Number(b.dataset.price) - Number(a.dataset.price));
+      else shown.sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index));
+      const totalPages = Math.ceil(shown.length / perPage);
+      currentPage = Math.max(1, Math.min(currentPage, totalPages || 1));
+      products.forEach((product) => { product.hidden = true; });
+      shown.forEach((product, index) => { if (grid) grid.append(product); product.hidden = index < (currentPage - 1) * perPage || index >= currentPage * perPage; });
+      if (resultCount) resultCount.textContent = `Товаров: ${shown.length}`;
+      if (resetDesktop instanceof HTMLElement) resetDesktop.hidden = !hasFilters(active);
+      if (resetActiveButton instanceof HTMLElement) resetActiveButton.hidden = !hasFilters(active);
+      if (activeFiltersWrapper instanceof HTMLElement) { activeFiltersWrapper.hidden = !hasFilters(active); activeFiltersWrapper.classList.toggle('flex', hasFilters(active)); }
+      if (empty instanceof HTMLElement) empty.hidden = shown.length > 0;
+      if (grid instanceof HTMLElement) grid.hidden = shown.length === 0;
+      if (pagination) {
+        pagination.replaceChildren();
+        for (let i = 1; i <= totalPages && totalPages > 1; i++) {
+          const button = document.createElement('button'); button.type = 'button'; button.textContent = String(i);
+          button.className = `inline-flex h-11 min-w-11 items-center justify-center rounded-lg border font-bold ${i === currentPage ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-surface text-text'}`;
+          button.setAttribute('aria-label', `Страница ${i}`); if (i === currentPage) button.setAttribute('aria-current', 'page');
+          button.addEventListener('click', () => { currentPage = i; render(); page.querySelector('h1')?.scrollIntoView({ block: 'start' }); }); pagination.append(button);
+        }
+      }
+      if (activeFilters) {
+        activeFilters.replaceChildren();
+        const chips = [];
+        if (active.min) chips.push(['min', active.min, `От ${active.min} ₽`]);
+        if (active.max) chips.push(['max', active.max, `До ${active.max} ₽`]);
+        active.thickness.forEach(value => chips.push(['thickness', value, `${value} мм`]));
+        active.size.forEach(value => chips.push(['size', value, `${value} мм`]));
+        active.brand.forEach(value => chips.push(['brand', value, value]));
+        if (filterCount) filterCount.textContent = chips.length ? `(${chips.length})` : '';
+        chips.forEach(([key, value, label]) => {
+          const button = document.createElement('button'); button.type = 'button'; button.className = 'min-h-11 rounded-lg border border-border bg-surface px-3 text-sm hover:border-text'; button.textContent = `${label} ×`; button.setAttribute('aria-label', `Убрать фильтр: ${label}`);
+          button.addEventListener('click', () => { if (Array.isArray(active[key])) active[key] = active[key].filter(item => item !== value); else active[key] = ''; currentPage = 1; syncForm(desktop, active); render(); }); activeFilters.append(button);
+        });
+      }
+    };
+    const resetActive = () => { active = emptyState(); currentPage = 1; syncForm(desktop, active); render(); };
+    desktop.addEventListener('input', () => { active = formState(desktop); currentPage = 1; render(); });
+    sort?.addEventListener('change', () => { currentPage = 1; render(); });
+    page.querySelector('[data-reset-desktop]')?.addEventListener('click', resetActive);
+    resetActiveButton?.addEventListener('click', resetActive);
+    page.querySelector('[data-reset-empty]')?.addEventListener('click', resetActive);
+    opener?.addEventListener('click', () => { syncForm(mobile, active); updateDraftCount(); dialog.showModal(); });
+    dialog.querySelector('[data-close-filters]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => opener?.focus());
+    mobile.addEventListener('input', updateDraftCount);
+    dialog.querySelector('[data-reset-mobile]')?.addEventListener('click', () => { syncForm(mobile, emptyState()); updateDraftCount(); });
+    dialog.querySelector('[data-apply-filters]')?.addEventListener('click', () => { active = formState(mobile); syncForm(desktop, active); currentPage = 1; render(); dialog.close(); });
+    page.querySelectorAll('[data-product-link]').forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); if (status) status.textContent = 'Это пример товара. Страница товара пока не подключена.'; }));
+    page.querySelectorAll('[data-product-purchase]').forEach((purchase) => {
+      const add = purchase.querySelector('[data-add]'); const counter = purchase.querySelector('[data-counter]'); const quantity = purchase.querySelector('[data-quantity]'); let count = 0;
+      const update = () => { if (add instanceof HTMLElement) add.hidden = count > 0; if (counter instanceof HTMLElement) { counter.hidden = !count; counter.classList.toggle('flex', count > 0); } if (quantity) quantity.textContent = String(count); if (status) status.textContent = `Пример корзины: ${purchase.getAttribute('data-product-name')} — ${count} шт.`; };
+      add?.querySelector('button')?.addEventListener('click', () => { count = 1; update(); purchase.querySelector('[data-increase]')?.focus(); });
+      purchase.querySelector('[data-increase]')?.addEventListener('click', () => { count++; update(); });
+      purchase.querySelector('[data-decrease]')?.addEventListener('click', () => { count = Math.max(0, count - 1); update(); if (!count) add?.querySelector('button')?.focus(); });
+    });
+    render();
+  }
+</script>

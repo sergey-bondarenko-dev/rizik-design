@@ -37,7 +37,7 @@ import { categories, infoLinks } from '../data/navigation.js';
           {categories.map((category, index) => <section id={`desktop-category-${index}`} data-category-panel hidden={index !== 0}>
             <h2 class="text-xl font-bold">{category.title}</h2>
             <p class="mt-2 text-sm text-text-muted">{category.groups.length ? 'Подкатегории приведены для примера' : 'Подкатегории уточняются'}</p>
-            <div class="mt-6 grid gap-8 xl:grid-cols-2">{category.groups.map(group => <section><h3 class="font-bold">{group.title}</h3><ul class="mt-3 space-y-3">{group.items.map(item => <li><span class="text-sm text-text-muted">{item}</span></li>)}</ul></section>)}</div>
+            <div class="mt-6 grid gap-8 xl:grid-cols-2">{category.groups.map(group => <section><h3 class="font-bold">{group.title}</h3><ul class="mt-3 space-y-3">{group.items.map(item => <li>{item === 'Плиты ОСБ' ? <a href="/catalog/listovye-materialy/plity-osb/" class="text-sm text-text underline underline-offset-4 hover:text-primary">{item}</a> : <span class="text-sm text-text-muted">{item}</span>}</li>)}</ul></section>)}</div>
           </section>)}
         </div>
       </div>
@@ -49,7 +49,7 @@ import { categories, infoLinks } from '../data/navigation.js';
       <div class="flex items-center justify-between px-3 py-1"><h2 id="mobile-menu-title" class="text-xl font-bold">Меню</h2><IconButton data-mobile-menu-close label="Закрыть меню"><X size={22} aria-hidden="true" /></IconButton></div>
       <div class="overflow-y-auto px-3 pb-6">
         <h3 class="mt-4 text-lg font-bold">Каталог</h3>
-        <div class="mt-2 divide-y divide-border">{categories.map(category => <details class="group"><summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-medium">{category.title}<ChevronRight class="shrink-0 transition-transform group-open:rotate-90" size={18} aria-hidden="true" /></summary><div class="pb-4 pl-3 text-sm text-text-muted">{category.groups.length ? category.groups.map(group => <div class="mb-3"><p class="font-bold text-text">{group.title}</p><ul class="mt-2 space-y-2">{group.items.map(item => <li>{item}</li>)}</ul></div>) : <p>Подкатегории уточняются</p>}</div></details>)}</div>
+        <div class="mt-2 divide-y divide-border">{categories.map(category => <details class="group"><summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-medium">{category.title}<ChevronRight class="shrink-0 transition-transform group-open:rotate-90" size={18} aria-hidden="true" /></summary><div class="pb-4 pl-3 text-sm text-text-muted">{category.groups.length ? category.groups.map(group => <div class="mb-3"><p class="font-bold text-text">{group.title}</p><ul class="mt-2 space-y-2">{group.items.map(item => <li>{item === 'Плиты ОСБ' ? <a href="/catalog/listovye-materialy/plity-osb/" class="text-text underline underline-offset-4">{item}</a> : item}</li>)}</ul></div>) : <p>Подкатегории уточняются</p>}</div></details>)}</div>
         <nav aria-label="Информация о магазине" class="mt-6 flex flex-col items-start gap-4">{infoLinks.map(link => <a href={link.href} class="font-medium underline underline-offset-4">{link.title}</a>)}</nav>
         <p class="mt-8 font-bold">+7 (900) 123-45-67</p><p class="mt-1 text-sm text-text-muted">Пример номера телефона</p>
         <p class="mt-5 text-sm text-text-muted">Личный кабинет появится позднее.</p>

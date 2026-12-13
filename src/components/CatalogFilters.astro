@@ -1,0 +1,28 @@
+---
+const { prefix } = Astro.props;
+const groups = [
+  { name: 'thickness', title: 'Толщина', options: ['9', '12', '15', '18', '22'], suffix: ' мм' },
+  { name: 'size', title: 'Размер листа', options: ['1250 × 2500', '1220 × 2440'], suffix: ' мм' },
+  { name: 'brand', title: 'Производитель', options: ['Пример A', 'Пример B', 'Пример C'], suffix: '' },
+];
+---
+<div class="space-y-6">
+  <fieldset>
+    <legend class="text-lg font-bold">Цена, ₽</legend>
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      <label class="sr-only" for={`${prefix}-min`}>Цена от</label>
+      <input id={`${prefix}-min`} name="min" type="number" min="0" inputmode="numeric" placeholder="От" class="min-h-11 w-full min-w-0 rounded-xl border border-border-input bg-surface px-3 text-base" />
+      <label class="sr-only" for={`${prefix}-max`}>Цена до</label>
+      <input id={`${prefix}-max`} name="max" type="number" min="0" inputmode="numeric" placeholder="До" class="min-h-11 w-full min-w-0 rounded-xl border border-border-input bg-surface px-3 text-base" />
+    </div>
+  </fieldset>
+  {groups.map(group => <fieldset>
+    <legend class="text-lg font-bold">{group.title}</legend>
+    <div class="mt-3 space-y-3">
+      {group.options.map((option, index) => <label for={`${prefix}-${group.name}-${index}`} class="flex cursor-pointer items-center gap-3">
+        <input id={`${prefix}-${group.name}-${index}`} name={group.name} type="checkbox" value={option} class="size-5 shrink-0 accent-primary" />
+        <span>{option}{group.suffix}</span>
+      </label>)}
+    </div>
+  </fieldset>)}
+</div>
