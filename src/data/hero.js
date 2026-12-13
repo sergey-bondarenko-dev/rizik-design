@@ -1,12 +1,15 @@
 // Демонстрационное содержимое: адреса, изображения и подборка заменяются данными проекта.
 import boards from '../assets/hero/slide-osb.png';
 import timber from '../assets/hero/slide-timber.png';
+import mascotMix from '../assets/hero/slide-mascot-mix.png';
+import mascotMixMobile from '../assets/hero/slide-mascot-mix-mobile.png';
 import tileTimber from '../assets/hero/tile-timber.png';
 import tileMix from '../assets/hero/tile-mix.png';
 import tileFasteners from '../assets/hero/tile-fasteners.png';
 import tileOsb from '../assets/hero/tile-osb.png';
 
 export const slides = [
+  { title: 'Строительные смеси', description: 'Сухие смеси для строительства и ремонта', image: mascotMix, imageMobile: mascotMixMobile, href: '/catalog/listovye-materialy/plity-osb/', cta: 'Смотреть товары' },
   { title: 'Листовые материалы', description: 'Плиты ОСБ и фанера для строительства и ремонта', image: boards, href: '/catalog/listovye-materialy/plity-osb/', cta: 'Смотреть товары' },
   { title: 'Пиломатериалы', description: 'Брус и доска для строительства и ремонта', image: timber, href: '/catalog/listovye-materialy/plity-osb/', cta: 'Смотреть товары' },
 ];
