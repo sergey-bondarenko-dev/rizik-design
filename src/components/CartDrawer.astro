@@ -21,8 +21,7 @@ import { buttonBase, buttonVariants } from './button-styles.js';
     <div data-cart-footer hidden class="border-t border-border bg-surface px-4 py-5 sm:px-6">
       <div class="flex items-baseline justify-between gap-4"><span class="font-bold">Сумма товаров</span><strong data-cart-total class="text-2xl"></strong></div>
       <p class="mt-2 text-sm text-text-muted">Без учёта доставки. Цены приведены для примера.</p>
-      <button type="button" data-cart-checkout class:list={[buttonBase, buttonVariants.purchase, 'mt-5 w-full px-5 py-3']}>Оформить заказ</button>
-      <p data-cart-message role="status" class="mt-3 text-sm text-text-muted"></p>
+      <a href="/checkout/" data-cart-checkout class:list={[buttonBase, buttonVariants.purchase, 'mt-5 w-full px-5 py-3']}>Оформить заказ</a>
     </div>
   </div>
 </dialog>
@@ -43,7 +42,6 @@ import { buttonBase, buttonVariants } from './button-styles.js';
     const footer = dialog.querySelector('[data-cart-footer]');
     const list = dialog.querySelector('[data-cart-items]');
     const total = dialog.querySelector('[data-cart-total]');
-    const message = dialog.querySelector('[data-cart-message]');
     let opener = null;
     const price = (amount) => `${new Intl.NumberFormat('ru-RU').format(amount)} ₽`;
     const render = () => {
@@ -89,11 +87,10 @@ import { buttonBase, buttonVariants } from './button-styles.js';
     window.addEventListener('rizhik-cart-change', render);
     window.addEventListener('storage', render);
     document.querySelectorAll('[data-cart-open]').forEach(button => button.addEventListener('click', () => openCart(button)));
-    window.addEventListener('rizhik-cart-open', (event) => { if (!dialog.open) { opener = event.detail?.trigger || document.activeElement; if (message) message.textContent = ''; render(); dialog.showModal(); } });
+    window.addEventListener('rizhik-cart-open', (event) => { if (!dialog.open) { opener = event.detail?.trigger || document.activeElement; render(); dialog.showModal(); } });
     dialog.querySelector('[data-cart-close]')?.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => { if (opener instanceof HTMLElement && opener.isConnected) opener.focus(); });
-    dialog.querySelector('[data-cart-checkout]')?.addEventListener('click', () => { if (message) message.textContent = 'Оформление заказа пока не подключено.'; });
     render();
   }
 </script>
