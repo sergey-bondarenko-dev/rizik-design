@@ -1,28 +1,7 @@
 ---
 import { Search, ShoppingCart, UserRound, Menu, X, ChevronRight, Phone } from '@lucide/astro';
 import IconButton from './IconButton.astro';
-
-// Категории предоставлены пользователем; подразделы — примеры.
-const categories = [
-  { title: 'Пиломатериалы', groups: [] },
-  { title: 'Металлопрокат', groups: [] },
-  { title: 'Листовые материалы', groups: [
-    { title: 'Древесные плиты', items: ['Плиты ОСБ', 'Фанера', 'ДСП', 'ДВП'] },
-    { title: 'Листовые материалы', items: ['Гипсокартон', 'Гипсоволокно'] },
-  ] },
-  { title: 'Строительные смеси', groups: [{ title: 'Сухие смеси', items: ['Штукатурки', 'Шпаклёвки', 'Клеевые смеси'] }] },
-  { title: 'Поликарбонат', groups: [] },
-  { title: 'Инструмент', groups: [{ title: 'Инструмент', items: ['Дрели', 'Шуруповёрты', 'Молотки'] }] },
-  { title: 'Инженерные системы', groups: [] },
-  { title: 'Отделочные материалы', groups: [{ title: 'Отделочные материалы', items: ['Краски', 'Грунтовки', 'Плитка'] }] },
-  { title: 'Крепёж', groups: [{ title: 'Крепёж', items: ['Саморезы', 'Гвозди', 'Болты и гайки'] }] },
-  { title: 'Хозяйственные товары', groups: [] },
-];
-const infoLinks = [
-  { title: 'Доставка и оплата', href: '/#about' },
-  { title: 'О магазине', href: '/#about' },
-  { title: 'Контакты', href: '/#about' },
-];
+import { categories, infoLinks } from '../data/navigation.js';
 ---
 <header data-header class="contents">
   <div class="sticky top-0 z-40 bg-surface">

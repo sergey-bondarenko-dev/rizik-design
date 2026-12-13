@@ -1,0 +1,39 @@
+---
+import { categories, infoLinks } from '../data/navigation.js';
+---
+<footer class="bg-surface text-text" data-footer>
+  <div class="mx-auto max-w-7xl px-3 py-10 sm:px-5 sm:py-12 lg:px-8">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1fr_2fr_1fr] lg:gap-12">
+      <div>
+        <a href="/" class="text-2xl font-black tracking-tight text-primary" aria-label="Рыжик — на главную">Рыжик</a>
+        <p class="mt-3 text-text-muted">Товары для строительства и ремонта</p>
+        <p class="mt-6 text-lg font-bold">+7 (900) 123-45-67</p>
+        <p class="mt-1 text-sm text-text-muted">Пример номера телефона</p>
+      </div>
+      <nav aria-label="Категории товаров в подвале">
+        <h2 class="text-lg font-bold">Каталог</h2>
+        <ul class="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          {categories.map(category => <li><a href="/catalog/" data-footer-demo class="hover:text-primary hover:underline underline-offset-4">{category.title}</a></li>)}
+        </ul>
+      </nav>
+      <nav aria-label="Информация о магазине в подвале">
+        <h2 class="text-lg font-bold">Покупателям</h2>
+        <ul class="mt-4 space-y-3">
+          {infoLinks.map(link => <li><a href={link.href} data-footer-demo class="hover:text-primary hover:underline underline-offset-4">{link.title}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+    <p data-footer-status role="status" hidden class="mt-6 text-sm text-text-muted">Это пример ссылки. Страница появится позже.</p>
+    <div class="mt-10 border-t border-border pt-5 text-sm text-text-muted">© {new Date().getFullYear()} Рыжик</div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('[data-footer]').forEach((footer) => {
+    footer.querySelectorAll('[data-footer-demo]').forEach((link) => link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const status = footer.querySelector('[data-footer-status]');
+      if (status instanceof HTMLElement) status.hidden = false;
+    }));
+  });
+</script>
