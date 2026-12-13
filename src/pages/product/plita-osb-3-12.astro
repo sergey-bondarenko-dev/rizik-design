@@ -60,7 +60,7 @@ const properties = [
         <h1 class="text-3xl font-bold leading-tight sm:text-4xl">{productName}</h1>
         <p class="mt-2 text-base text-text-muted sm:text-lg">Демонстрационные товар, изображение и цена</p>
         <p class="mt-6 text-3xl font-bold">850 ₽ <span class="text-base font-normal text-text-muted">/ шт.</span></p>
-        <div class="mt-5"><PurchaseControl name={productName} unit="шт." showNotice /></div>
+        <div class="mt-5"><PurchaseControl name={productName} unit="шт." price="850" image={osb.src} href="/product/plita-osb-3-12/" productId="osb-demo-1" showNotice /></div>
         <div class="mt-6 space-y-3 border-t border-border pt-5">
           <p><span class="font-bold">Наличие:</span> уточняется</p>
           <a href="#delivery" class="font-bold text-primary underline underline-offset-4">Доставка и оплата</a>

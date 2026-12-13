@@ -52,7 +52,7 @@ const secondary = `${buttonBase} ${buttonVariants.secondary} px-4 py-3`;
         <div data-active-filters-wrapper hidden class="mt-4 flex-wrap items-center gap-2" aria-label="Выбранные фильтры"><div data-active-filters class="flex flex-wrap gap-2"></div><IconButton data-reset-active hidden label="Сбросить все фильтры" title="Сбросить все фильтры"><RotateCcw size={20} aria-hidden="true" /></IconButton></div>
         <div data-product-grid class="catalog-grid mt-5 grid grid-cols-1 gap-3 sm:gap-4">
           {products.map((product, index) => <div data-catalog-product data-index={index} data-price={product.price} data-thickness={product.thickness} data-size={product.size} data-brand={product.brand}>
-            <ProductCard compact name={`Плита ОСБ-3 ${product.thickness} мм, ${product.size} мм`} price={product.price.toLocaleString('ru-RU')} unit="шт." image={osb} href={index === 1 ? '/product/plita-osb-3-12/' : '/catalog/'} />
+            <ProductCard compact name={`Плита ОСБ-3 ${product.thickness} мм, ${product.size} мм`} price={product.price.toLocaleString('ru-RU')} unit="шт." image={osb} productId={`osb-demo-${index}`} href={index === 1 ? '/product/plita-osb-3-12/' : '/catalog/'} />
           </div>)}
         </div>
         <div data-empty hidden class="mt-5 rounded-xl bg-surface px-5 py-10 text-center"><p class="text-lg font-bold">По выбранным фильтрам ничего не найдено</p><p class="mt-2 text-text-muted">Попробуйте изменить параметры или сбросить фильтры.</p><button type="button" data-reset-empty class:list={[secondary, 'mt-5']}>Сбросить фильтры</button></div>

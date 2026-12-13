@@ -17,7 +17,7 @@ import { categories, infoLinks } from '../data/navigation.js';
       <div class="ml-auto flex items-center gap-1 lg:ml-0 lg:gap-2">
         <span class="lg:hidden"><IconButton data-mobile-search-open label="Открыть поиск"><Search size={22} aria-hidden="true" /></IconButton></span>
         <span class="hidden lg:block"><IconButton label="Личный кабинет"><UserRound size={22} aria-hidden="true" /></IconButton></span>
-        <IconButton label="Корзина, 3 товара — пример" badge={3}><ShoppingCart size={22} aria-hidden="true" /></IconButton>
+        <IconButton data-cart-open label="Корзина"><ShoppingCart size={22} aria-hidden="true" /></IconButton>
       </div>
     </div>
     <p data-search-message role="status" hidden class="mx-auto max-w-7xl px-4 pb-3 text-sm text-text-muted lg:px-8">Поиск будет доступен на работающем сайте.</p>

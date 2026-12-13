@@ -2,7 +2,7 @@
 import { ArrowUpRight, Package } from '@lucide/astro';
 import { Image } from 'astro:assets';
 import PurchaseControl from './PurchaseControl.astro';
-const { name, detail, category, image, price, unit, availability, compact = false, href = '/catalog/' } = Astro.props;
+const { name, detail, category, image, price, unit, availability, compact = false, href = '/catalog/', productId } = Astro.props;
 ---
 {price ? (
 <article class:list={['flex h-full flex-col rounded-xl bg-surface', compact ? 'p-3 sm:p-4' : 'p-4']}>
@@ -13,7 +13,7 @@ const { name, detail, category, image, price, unit, availability, compact = fals
   {availability && <p class="mt-2 text-sm text-success">{availability}</p>}
   <div class="mt-auto pt-3">
     <p class:list={['font-bold', compact ? 'text-xl sm:text-2xl' : 'text-2xl']}>{price} ₽ <span class="text-sm font-normal text-text-muted">/ {unit}</span></p>
-    <div class="pt-3"><PurchaseControl name={name} unit={unit} /></div>
+    <div class="pt-3"><PurchaseControl name={name} unit={unit} price={price} image={image?.src} href={href} productId={productId} /></div>
   </div>
 </article>
 ) : (
