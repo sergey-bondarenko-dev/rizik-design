@@ -1,0 +1,22 @@
+---
+import InformationPage from '../layouts/InformationPage.astro';
+import { Map } from '@lucide/astro';
+---
+<InformationPage title="Контакты" fullWidth>
+  <p class="leading-relaxed">Контактные данные магазина уточняются.</p>
+  <dl class="mt-6 max-w-2xl divide-y divide-border">
+    <div class="grid gap-1 py-4 sm:grid-cols-2 sm:gap-6"><dt class="text-text-muted">Телефон</dt><dd>Уточняется</dd></div>
+    <div class="grid gap-1 py-4 sm:grid-cols-2 sm:gap-6"><dt class="text-text-muted">Адрес</dt><dd>Уточняется</dd></div>
+    <div class="grid gap-1 py-4 sm:grid-cols-2 sm:gap-6"><dt class="text-text-muted">Режим работы</dt><dd>Уточняется</dd></div>
+    <div class="grid gap-1 py-4 sm:grid-cols-2 sm:gap-6"><dt class="text-text-muted">Электронная почта</dt><dd>Уточняется</dd></div>
+  </dl>
+  <section class="mt-10" aria-labelledby="map-title">
+    <h2 id="map-title" class="text-2xl font-bold">Как нас найти</h2>
+    <div class="mt-4 flex min-h-64 flex-col items-center justify-center rounded-xl bg-surface-muted px-5 py-10 text-center sm:min-h-80">
+      <Map size={36} strokeWidth={1.5} aria-hidden="true" class="text-text-muted" />
+      <p class="mt-3 font-bold">Карта появится здесь</p>
+      <p class="mt-1 text-text-muted">Адрес магазина уточняется.</p>
+    </div>
+  </section>
+  <p class="mt-8 text-text-muted">Информация будет дополнена после получения данных от магазина.</p>
+</InformationPage>

@@ -19,7 +19,7 @@ import { categories, infoLinks } from '../data/navigation.js';
       <nav aria-label="Информация о магазине в подвале">
         <h2 class="text-lg font-bold">Покупателям</h2>
         <ul class="mt-4 space-y-3">
-          {infoLinks.map(link => <li><a href={link.href} data-footer-demo class="hover:text-primary hover:underline underline-offset-4">{link.title}</a></li>)}
+          {infoLinks.map(link => <li><a href={link.href} class="hover:text-primary hover:underline underline-offset-4">{link.title}</a></li>)}
         </ul>
       </nav>
     </div>

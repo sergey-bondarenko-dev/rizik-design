@@ -16,7 +16,7 @@ export const categories = [
 ];
 
 export const infoLinks = [
-  { title: 'Доставка и оплата', href: '/#about' },
-  { title: 'О магазине', href: '/#about' },
-  { title: 'Контакты', href: '/#about' },
+  { title: 'Доставка и оплата', href: '/delivery/' },
+  { title: 'О магазине', href: '/about/' },
+  { title: 'Контакты', href: '/contacts/' },
 ];
