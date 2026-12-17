@@ -147,6 +147,14 @@ const shapes = [
         ))}
       </div>
     </section>
+    <section class="mt-10">
+      <h2 class="text-lg font-bold">Пагинация большого каталога</h2>
+      <div class="mt-4 flex flex-wrap gap-2 font-project" aria-label="Пример страниц с первой по двадцатую">
+        {['1', '2', '3', '…', '19', '20'].map((page, index) => (
+          <span class:list={['inline-flex h-11 min-w-11 items-center justify-center rounded-lg font-bold', index === 0 ? 'bg-primary text-primary-foreground' : page !== '…' && 'border border-border bg-surface text-text']}>{page}</span>
+        ))}
+      </div>
+    </section>
   </main>
   </div>
 </Layout>

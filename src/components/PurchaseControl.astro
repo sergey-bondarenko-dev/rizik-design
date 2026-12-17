@@ -1,13 +1,13 @@
 ---
 import { Minus, Plus, ShoppingCart } from '@lucide/astro';
 import IconButton from './IconButton.astro';
-import { buttonBase, buttonVariants } from './button-styles.js';
+import Button from './Button.astro';
 const { name, unit = 'шт.', price = '0', image = '', href = '/catalog/', productId, showNotice = false } = Astro.props;
 const numericPrice = Number(String(price).replace(/[^\d]/g, '')) || 0;
 const id = productId || `demo:${name}:${numericPrice}`;
 ---
 <div data-purchase-control data-name={name} data-unit={unit} data-id={id} data-price={numericPrice} data-image={image} data-href={href}>
-  <button type="button" data-purchase-add class:list={[buttonBase, buttonVariants.purchase, 'w-full px-3 py-3']}><ShoppingCart size={19} aria-hidden="true" />В корзину</button>
+  <Button data-purchase-add variant="purchase" loadingIndicator class="w-full px-3!"><ShoppingCart data-purchase-icon size={19} aria-hidden="true" />В корзину</Button>
   <div data-purchase-counter hidden class="purchase-counter">
     <div class="purchase-quantity" role="group" aria-label={`Количество товара в корзине: ${name}`}>
       <IconButton data-purchase-minus label={`Уменьшить количество: ${name}`}><Minus size={20} aria-hidden="true" /></IconButton>
@@ -27,6 +27,7 @@ const id = productId || `demo:${name}:${numericPrice}`;
   .purchase-quantity { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: space-between; border: 1px solid var(--color-border-input); border-radius: 0.5rem; }
   .purchase-quantity :global(button) { flex-shrink: 0; }
   [data-purchase-add][hidden] { display: none; }
+  :global([data-purchase-add][aria-busy="true"] [data-purchase-icon]) { display: none; }
   @container (max-width: 11.5rem) {
     .purchase-counter:not([hidden]) { flex-wrap: wrap; }
     .purchase-quantity { flex-basis: 100%; }
@@ -38,7 +39,7 @@ const id = productId || `demo:${name}:${numericPrice}`;
   import { readCart, changeCart, openCart } from '../scripts/cart.js';
 
   document.querySelectorAll('[data-purchase-control]').forEach((control) => {
-    const add = control.querySelector('[data-purchase-add]');
+    const add = control.querySelector<HTMLButtonElement>('[data-purchase-add]');
     const counter = control.querySelector('[data-purchase-counter]');
     const minus = control.querySelector('[data-purchase-minus]');
     const plus = control.querySelector('[data-purchase-plus]');
@@ -85,7 +86,20 @@ const id = productId || `demo:${name}:${numericPrice}`;
         quantity.value = String(currentCount());
       }
     });
-    add?.addEventListener('click', () => { changeCart(product, 1); if (plus instanceof HTMLElement) plus.focus(); });
+    add?.addEventListener('click', () => {
+      if (add.hasAttribute('aria-busy') || currentCount() > 0) return;
+      add.setAttribute('aria-busy', 'true');
+      add.setAttribute('aria-disabled', 'true');
+      if (status) status.textContent = 'Добавляем товар в корзину…';
+      window.setTimeout(() => {
+        const keepFocus = document.activeElement === add;
+        add.removeAttribute('aria-busy');
+        add.removeAttribute('aria-disabled');
+        if (currentCount() === 0) changeCart(product, 1);
+        else render();
+        if (keepFocus && plus instanceof HTMLElement) plus.focus();
+      }, 450);
+    });
     plus?.addEventListener('click', () => changeCart(product, currentCount() + 1));
     minus?.addEventListener('click', () => { const count = Math.max(0, currentCount() - 1); changeCart(product, count); if (!count && add instanceof HTMLElement) add.focus(); });
     cart?.addEventListener('click', () => openCart(cart));

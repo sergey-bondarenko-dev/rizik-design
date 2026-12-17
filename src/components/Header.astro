@@ -78,14 +78,16 @@ const searchImages = Object.fromEntries(await Promise.all(
 
 <style is:global>
   #mobile-search-backdrop,
-  #mobile-menu-backdrop {
+  #mobile-menu-backdrop,
+  #catalog-filters-backdrop {
     background-color: color-mix(in srgb, var(--color-text) 48%, transparent);
     transition: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     #mobile-search-backdrop,
-    #mobile-menu-backdrop {
+    #mobile-menu-backdrop,
+    #catalog-filters-backdrop {
       transition: opacity 200ms ease-out;
       animation: header-backdrop-in 200ms ease-out;
     }

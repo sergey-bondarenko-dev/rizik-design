@@ -9,6 +9,7 @@ const groups = [
 <div class="space-y-6">
   <fieldset>
     <legend class="text-lg font-bold">Цена, ₽</legend>
+    <div data-price-range data-hs-range-slider='{"cssClasses":{}}' hidden class="mx-3 mt-4 mb-5"></div>
     <div class="mt-3 grid grid-cols-2 gap-2">
       <label class="sr-only" for={`${prefix}-min`}>Цена от</label>
       <input id={`${prefix}-min`} name="min" type="number" min="0" inputmode="numeric" placeholder="От" class="min-h-11 w-full min-w-0 rounded-xl border border-border-input bg-surface px-3 text-base" />
@@ -26,3 +27,32 @@ const groups = [
     </div>
   </fieldset>)}
 </div>
+
+<style is:global>
+  [data-price-range].noUi-target {
+    height: 6px;
+    background: var(--color-border);
+    border: 0;
+    box-shadow: none;
+  }
+  [data-price-range] .noUi-connect { background: var(--color-primary); }
+  [data-price-range].noUi-horizontal .noUi-handle {
+    width: 24px;
+    height: 24px;
+    right: -12px;
+    top: -9px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: none;
+    cursor: grab;
+  }
+  [data-price-range] .noUi-handle::before,
+  [data-price-range] .noUi-handle::after { display: none; }
+  [data-price-range] .noUi-touch-area {
+    position: absolute;
+    inset: -10px;
+    width: auto;
+    height: auto;
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+import { ChevronRight, House } from '@lucide/astro';
+
+const { items } = Astro.props;
+---
+
+<nav aria-label="Хлебные крошки">
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
+    {items.map(({ text, href }, index) => (
+      <li class="inline-flex min-w-0 items-center gap-2">
+        {index > 0 && <ChevronRight size={16} aria-hidden="true" class="shrink-0" />}
+        {index === items.length - 1
+          ? <span aria-current="page" class="font-medium text-text">{text}</span>
+          : <a href={href} class="inline-flex items-center gap-1.5 underline underline-offset-4 hover:text-primary">
+              {index === 0 && href === '/' && <House size={16} aria-hidden="true" class="shrink-0" />}
+              {text}
+            </a>}
+      </li>
+    ))}
+  </ol>
+</nav>
