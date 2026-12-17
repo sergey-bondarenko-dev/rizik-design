@@ -16,7 +16,7 @@ async function prepare(page, path) {
 }
 async function shot(page, name) { await page.screenshot({ path: resolve(output, `${name}.png`), animations: 'disabled' }); }
 
-for (const [label, viewport] of [['desktop', { width: 1440, height: 1000 }], ['mobile', { width: 390, height: 844 }]]) {
+for (const [label, viewport] of [['desktop', { width: 1440, height: 1000 }], ['mobile', { width: 375, height: 844 }]]) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce', locale: 'ru-RU' });
   const page = await context.newPage();
   await prepare(page, '/');

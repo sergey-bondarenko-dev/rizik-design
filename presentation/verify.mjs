@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core';
 
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
-for (const width of [1440, 390, 320]) {
+for (const width of [1440, 375, 320]) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

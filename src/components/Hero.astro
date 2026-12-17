@@ -44,17 +44,18 @@ const slideMobileBackgrounds = await Promise.all(slides.map(slide => slide.image
     </div>}
     <p data-slide-status class="sr-only" aria-live="polite" aria-atomic="true"></p>
   </div>
-  <nav aria-label="Быстрые ссылки" class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-    {featureLinks.map(link => <a href={link.href} data-demo-link class="group relative flex min-h-24 items-start overflow-hidden rounded-xl bg-surface-muted p-4 text-text hover:opacity-90 lg:min-h-56 lg:p-5">
-      <span aria-hidden="true" class="pointer-events-none absolute bottom-0 right-0 h-full w-[45%] overflow-hidden lg:h-[68%] lg:w-4/5">
-        <Image src={link.image} alt="" width={600} format="webp" quality={75} loading="lazy" style={`transform: scale(${link.imageScale || 1})`} class="absolute bottom-0 right-0 h-full w-full origin-bottom-right object-contain object-right-bottom" />
+  <nav aria-label="Быстрые ссылки" class="mt-3 grid gap-3 min-[375px]:grid-cols-2 lg:grid-cols-4">
+    {featureLinks.map(link => <a href={link.href} data-demo-link class="grid min-h-24 min-w-0 grid-cols-[minmax(0,55fr)_minmax(0,45fr)] overflow-hidden rounded-xl bg-surface-muted text-text hover:bg-border hover:text-primary motion-safe:transition-colors min-[375px]:grid-cols-1 min-[375px]:grid-rows-[auto_1fr]">
+      <span class="p-4 text-base font-bold leading-snug wrap-anywhere sm:text-lg lg:p-5">{link.title}</span>
+      <span aria-hidden="true" class="relative min-h-24 min-w-0 overflow-hidden min-[375px]:min-h-28 lg:min-h-36">
+        <Image src={link.image} alt="" width={600} format="webp" quality={75} loading="lazy" style={`--tile-image-scale: ${link.imageScale ?? 1}`} class="feature-tile-image absolute inset-0 h-full w-full object-contain object-right-bottom" />
       </span>
-      <span class="relative z-10 max-w-[55%] text-base font-bold leading-snug sm:text-lg lg:max-w-full">{link.title}</span>
     </a>)}
   </nav>
 </section>
 
 <style>
+  .feature-tile-image { transform: scale(var(--tile-image-scale)); transform-origin: bottom right; }
   .hero-slide { height: auto; background-image: var(--hero-image); }
   .hero-frame { position: relative; overflow: hidden; border-radius: 0.75rem; }
   @media (min-width: 1024px) { .hero-frame { border-radius: 1rem; } }
