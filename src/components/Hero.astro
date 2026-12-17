@@ -15,9 +15,9 @@ const slideMobileBackgrounds = await Promise.all(slides.map(slide => slide.image
       {slides.map((slide, index) => (
         <div data-hero-slide role="group" aria-roledescription="слайд" aria-label={`${index + 1} из ${slides.length}`} class:list={['swiper-slide hero-slide overflow-hidden rounded-xl bg-surface bg-cover bg-center lg:rounded-2xl', slide.imageMobile && 'hero-slide--mascot']} style={`--hero-image: url("${slideBackgrounds[index].src}"); --hero-image-mobile: url("${(slideMobileBackgrounds[index] || slideBackgrounds[index]).src}")`}>
           <div class="flex h-full min-h-64 items-center px-5 py-5 sm:px-10 lg:min-h-80 lg:px-16 lg:py-8">
-            <div class="hero-slide__content flex max-w-lg flex-col items-start gap-3 rounded-xl bg-surface/40 p-4 sm:p-5">
-              <h1 class="max-w-lg text-2xl font-bold leading-[1.05] tracking-tight sm:text-3xl lg:text-4xl">{slide.title}</h1>
-              <p class="max-w-md text-base leading-tight text-text lg:text-lg">{slide.description}</p>
+            <div class="hero-slide__content flex min-w-0 max-w-lg flex-col items-start gap-3 rounded-xl bg-surface/40 p-4 sm:p-5">
+              <h1 class="max-w-full hyphens-auto wrap-anywhere text-2xl font-bold leading-[1.05] tracking-tight sm:text-3xl lg:text-4xl">{slide.title}</h1>
+              <p class="max-w-full hyphens-auto wrap-anywhere text-base leading-tight text-text sm:max-w-md lg:text-lg">{slide.description}</p>
               <span class="mt-1"><Button href={slide.href}>{slide.cta}</Button></span>
             </div>
           </div>

@@ -11,7 +11,9 @@ const id = productId || `demo:${name}:${numericPrice}`;
   <div data-purchase-counter hidden class="purchase-counter">
     <div class="purchase-quantity" role="group" aria-label={`Количество товара в корзине: ${name}`}>
       <IconButton data-purchase-minus label={`Уменьшить количество: ${name}`}><Minus size={20} aria-hidden="true" /></IconButton>
-      <output data-purchase-quantity class="px-1 text-center text-sm font-bold" aria-live="polite">1 {unit}</output>
+      <input data-purchase-quantity type="text" inputmode="numeric" autocomplete="off" value="1"
+        aria-label={`Количество товара: ${name}, ${unit}`}
+        class="min-h-11 w-full min-w-0 flex-1 rounded bg-transparent px-1 text-center text-sm font-bold tabular-nums focus-visible:outline-offset-[-3px]" />
       <IconButton data-purchase-plus label={`Увеличить количество: ${name}`}><Plus size={20} aria-hidden="true" /></IconButton>
     </div>
     <IconButton data-purchase-cart label="Перейти в корзину" title="Перейти в корзину" variant="purchase"><ShoppingCart size={20} aria-hidden="true" /></IconButton>
@@ -23,6 +25,7 @@ const id = productId || `demo:${name}:${numericPrice}`;
   [data-purchase-control] { container-type: inline-size; }
   .purchase-counter:not([hidden]) { display: flex; gap: 0.5rem; }
   .purchase-quantity { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: space-between; border: 1px solid var(--color-border-input); border-radius: 0.5rem; }
+  .purchase-quantity :global(button) { flex-shrink: 0; }
   [data-purchase-add][hidden] { display: none; }
   @container (max-width: 11.5rem) {
     .purchase-counter:not([hidden]) { flex-wrap: wrap; }
@@ -40,19 +43,48 @@ const id = productId || `demo:${name}:${numericPrice}`;
     const minus = control.querySelector('[data-purchase-minus]');
     const plus = control.querySelector('[data-purchase-plus]');
     const cart = control.querySelector('[data-purchase-cart]');
-    const quantity = control.querySelector('[data-purchase-quantity]');
+    const quantity = control.querySelector<HTMLInputElement>('[data-purchase-quantity]');
     const status = control.querySelector('[data-purchase-status]');
     const unit = control.getAttribute('data-unit') || 'шт.';
     const name = control.getAttribute('data-name') || '';
     const product = { id: control.getAttribute('data-id') || '', name, unit, price: Number(control.getAttribute('data-price')), image: control.getAttribute('data-image') || '', href: control.getAttribute('data-href') || '' };
+    const currentCount = () => readCart().find(item => item.id === product.id)?.quantity || 0;
+    let editingQuantity = false;
     const render = () => {
-      const count = readCart().find(item => item.id === product.id)?.quantity || 0;
+      const count = currentCount();
       if (add instanceof HTMLElement) add.hidden = count > 0;
       if (counter instanceof HTMLElement) counter.hidden = count === 0;
-      if (quantity) quantity.textContent = `${count} ${unit}`;
+      if (quantity && (!editingQuantity || count === 0)) quantity.value = String(count);
       if (status) status.textContent = count ? `Пример корзины: ${name} — ${count} ${unit}` : 'Корзина показана для примера.';
     };
-    const currentCount = () => readCart().find(item => item.id === product.id)?.quantity || 0;
+    const applyQuantity = () => {
+      if (!quantity || !editingQuantity) return;
+      editingQuantity = false;
+      const previous = currentCount();
+      const raw = quantity.value.trim();
+      const count = Number(raw);
+      if (previous > 0 && /^[0-9]+$/.test(raw) && Number.isSafeInteger(count) && count > 0 && count !== previous) {
+        changeCart(product, count);
+      } else {
+        quantity.value = String(previous);
+      }
+    };
+    quantity?.addEventListener('focus', () => quantity.select());
+    quantity?.addEventListener('input', () => { editingQuantity = true; });
+    quantity?.addEventListener('blur', applyQuantity);
+    quantity?.addEventListener('keydown', event => {
+      if (event.isComposing) return;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        applyQuantity();
+      }
+      if (event.key === 'Escape' && editingQuantity) {
+        event.preventDefault();
+        event.stopPropagation();
+        editingQuantity = false;
+        quantity.value = String(currentCount());
+      }
+    });
     add?.addEventListener('click', () => { changeCart(product, 1); if (plus instanceof HTMLElement) plus.focus(); });
     plus?.addEventListener('click', () => changeCart(product, currentCount() + 1));
     minus?.addEventListener('click', () => { const count = Math.max(0, currentCount() - 1); changeCart(product, count); if (!count && add instanceof HTMLElement) add.focus(); });

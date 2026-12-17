@@ -7,7 +7,11 @@ import osb from '../assets/products/osb-generated.png';
 import mix from '../assets/products/cement-generated.png';
 import fasteners from '../assets/products/screws-generated.png';
 import drill from '../assets/products/drill-generated.png';
+import polycarbonatePhoto from '../assets/products/IMG_20260609_161254_922.jpg';
+import fastenersPhoto from '../assets/products/IMG_20260628_154243_344.jpg';
+import timberPhoto from '../assets/products/IMG_20260919_075517_740.jpg';
 import 'swiper/css';
+import 'swiper/css/a11y';
 
 const { related = false, contained = false } = Astro.props;
 const products = related ? [
@@ -18,7 +22,9 @@ const products = related ? [
   { name: 'Плита ОСБ-3 9 мм, 1220 × 2440 мм', price: '730', unit: 'шт.', image: osb },
   { name: 'Плита ОСБ-3 15 мм, 1220 × 2440 мм', price: '1 190', unit: 'шт.', image: osb },
 ] : [
-  { name: 'Плита OSB для строительства и ремонта', price: '850', unit: 'шт.', image: osb },
+  { name: 'Поликарбонат прозрачный', price: '4 890', unit: 'лист', image: polycarbonatePhoto },
+  { name: 'Доска обрезная хвойных пород для строительства и обрешётки, комплект для оптовой поставки', price: '12 345 678', unit: 'комплект', image: timberPhoto },
+  { name: 'Набор саморезов по дереву и металлу', price: '24 990', unit: 'упаковка', image: fastenersPhoto },
   { name: 'Цемент портландский, 25 кг', price: '360', unit: 'мешок', image: mix },
   { name: 'Шуруп по дереву', price: '190', unit: 'уп.', image: fasteners },
   { name: 'Дрель-шуруповёрт аккумуляторная', price: '4 990', unit: 'шт.', image: drill },
@@ -31,16 +37,15 @@ const title = related ? 'Похожие товары' : 'Популярные т
 const sectionId = related ? 'related-products' : 'popular-products';
 ---
 <Section id={sectionId} title={title} description="Пример ассортимента, цен и корзины" contained={contained} spaced={related} class:list={[!contained && 'pb-12']} data-products>
-    <div slot="actions" class="hidden gap-2 sm:flex" data-product-controls hidden>
-      <IconButton label="Предыдущие товары" variant="primary" data-product-prev><ChevronLeft size={20} aria-hidden="true" /></IconButton>
-      <IconButton label="Следующие товары" variant="primary" data-product-next><ChevronRight size={20} aria-hidden="true" /></IconButton>
+    <div slot="actions" class="flex shrink-0 gap-1 sm:gap-2" data-product-controls hidden>
+      <IconButton label="Предыдущие товары" title="Предыдущие товары" variant="primary" data-product-prev><ChevronLeft size={20} aria-hidden="true" /></IconButton>
+      <IconButton label="Следующие товары" title="Следующие товары" variant="primary" data-product-next><ChevronRight size={20} aria-hidden="true" /></IconButton>
     </div>
   <div data-product-list aria-label={title} class="swiper products-slider pb-2">
     <div class="swiper-wrapper">
       {products.map(product => <div class="swiper-slide !h-auto"><ProductCard {...product} /></div>)}
     </div>
   </div>
-  <p class="mt-2 text-sm text-text-muted" role="status" data-product-status></p>
 </Section>
 
 <script>
@@ -52,7 +57,6 @@ const sectionId = related ? 'related-products' : 'popular-products';
     const controls = section.querySelector('[data-product-controls]');
     const previous = section.querySelector('[data-product-prev]');
     const next = section.querySelector('[data-product-next]');
-    const status = section.querySelector('[data-product-status]');
     if (!(list instanceof HTMLElement) || !(previous instanceof HTMLElement) || !(next instanceof HTMLElement)) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const swiper = new Swiper(list, {
@@ -61,7 +65,16 @@ const sectionId = related ? 'related-products' : 'popular-products';
       spaceBetween: 12,
       speed: motion.matches ? 0 : 300,
       navigation: { prevEl: previous, nextEl: next },
-      a11y: { prevSlideMessage: 'Предыдущие товары', nextSlideMessage: 'Следующие товары', firstSlideMessage: 'Первый товар', lastSlideMessage: 'Последний товар', slideLabelMessage: '{{index}} из {{slidesLength}}' },
+      a11y: {
+        containerRole: 'group',
+        containerRoleDescriptionMessage: 'карусель',
+        itemRoleDescriptionMessage: 'слайд',
+        prevSlideMessage: 'Предыдущие товары',
+        nextSlideMessage: 'Следующие товары',
+        firstSlideMessage: 'Первый товар',
+        lastSlideMessage: 'Последний товар',
+        slideLabelMessage: 'Товар {{index}} из {{slidesLength}}',
+      },
       breakpoints: {
         640: { slidesPerView: 2, slidesPerGroup: 2, spaceBetween: 16 },
         1024: { slidesPerView: 4, slidesPerGroup: 4, spaceBetween: 16 },
