@@ -12,6 +12,7 @@ export const slides = [
   { title: 'Строительные смеси', description: 'Сухие смеси для строительства и ремонта', image: mascotMix, imageMobile: mascotMixMobile, href: '/catalog/listovye-materialy/plity-osb/', cta: 'Смотреть товары' },
   { title: 'Листовые материалы', description: 'Плиты ОСБ и фанера для строительства и ремонта', image: boards, href: '/catalog/listovye-materialy/plity-osb/', cta: 'Смотреть товары' },
   { title: 'Пиломатериалы', description: 'Брус и доска для строительства и ремонта', image: timber, href: '/catalog/listovye-materialy/plity-osb/', cta: 'Смотреть товары' },
+  { title: 'Пример длинного баннера', description: 'Демонстрационный текст для проверки высоты баннера: несколько строк описания помогают увидеть, как слайдер ведёт себя при разном объёме содержимого на мобильном и широком экране.', image: boards, href: '/catalog/listovye-materialy/plity-osb/', cta: 'Смотреть товары' },
 ];
 
 export const featureLinks = [

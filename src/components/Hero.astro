@@ -1,17 +1,20 @@
 ---
 import { Image, getImage } from 'astro:assets';
-import { ChevronLeft, ChevronRight } from '@lucide/astro';
+import { ChevronLeft, ChevronRight, Pause, Play } from '@lucide/astro';
+import 'swiper/css';
 import Button from './Button.astro';
 import { slides, featureLinks } from '../data/hero.js';
 const slideBackgrounds = await Promise.all(slides.map(slide => getImage({ src: slide.image, width: 1440, format: 'webp', quality: 75 })));
 const slideMobileBackgrounds = await Promise.all(slides.map(slide => slide.imageMobile ? getImage({ src: slide.imageMobile, width: 800, format: 'webp', quality: 75 }) : null));
 ---
 <section class="mx-auto max-w-7xl px-3 pb-12 pt-4 sm:px-5 lg:px-8 lg:pt-6" aria-label="Предложения и разделы магазина">
-  <div data-hero-carousel role="region" aria-roledescription="карусель" aria-label="Предложения магазина">
+  <div data-hero-carousel role="region" aria-roledescription="карусель" aria-label="Предложения магазина" tabindex="0" aria-describedby="hero-keyboard-help">
+    <p id="hero-keyboard-help" class="sr-only">Для переключения слайдов используйте стрелки влево и вправо.</p>
     <div class="relative">
+      <div class="hero-frame" data-hero-frame><div class="swiper hero-swiper" data-hero-swiper><div class="swiper-wrapper">
       {slides.map((slide, index) => (
-        <div data-hero-slide role="group" aria-roledescription="слайд" aria-label={`${index + 1} из ${slides.length}`} hidden={index !== 0} class:list={['hero-slide overflow-hidden rounded-xl bg-surface bg-cover bg-center lg:rounded-2xl', slide.imageMobile && 'hero-slide--mascot']} style={`--hero-image: url("${slideBackgrounds[index].src}"); --hero-image-mobile: url("${(slideMobileBackgrounds[index] || slideBackgrounds[index]).src}")`}>
-          <div class="flex min-h-64 items-center px-5 py-5 sm:px-10 lg:min-h-80 lg:px-16 lg:py-8">
+        <div data-hero-slide role="group" aria-roledescription="слайд" aria-label={`${index + 1} из ${slides.length}`} class:list={['swiper-slide hero-slide overflow-hidden rounded-xl bg-surface bg-cover bg-center lg:rounded-2xl', slide.imageMobile && 'hero-slide--mascot']} style={`--hero-image: url("${slideBackgrounds[index].src}"); --hero-image-mobile: url("${(slideMobileBackgrounds[index] || slideBackgrounds[index]).src}")`}>
+          <div class="flex h-full min-h-64 items-center px-5 py-5 sm:px-10 lg:min-h-80 lg:px-16 lg:py-8">
             <div class="hero-slide__content flex max-w-lg flex-col items-start gap-3 rounded-xl bg-surface/40 p-4 sm:p-5">
               <h1 class="max-w-lg text-2xl font-bold leading-[1.05] tracking-tight sm:text-3xl lg:text-4xl">{slide.title}</h1>
               <p class="max-w-md text-base leading-tight text-text lg:text-lg">{slide.description}</p>
@@ -20,17 +23,24 @@ const slideMobileBackgrounds = await Promise.all(slides.map(slide => slide.image
           </div>
         </div>
       ))}
-      {slides.length > 1 && <div data-carousel-controls hidden class="pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-1/2 justify-between lg:flex">
+      </div></div>
+      {slides.length > 1 && <div data-rotation-controls hidden class="absolute bottom-3 right-3 z-10">
+        <div class="hero-tooltip">
+          <button type="button" data-rotation aria-label="Остановить слайдер" aria-describedby="hero-rotation-tooltip" class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-surface text-text shadow-sm hover:bg-background">
+            <Pause data-pause-icon size={20} aria-hidden="true" /><Play data-play-icon size={20} aria-hidden="true" hidden />
+          </button>
+          <span id="hero-rotation-tooltip" role="tooltip" data-rotation-tooltip class="hero-tooltip__label">Остановить слайдер</span>
+        </div>
+      </div>}
+      <div data-progress-track hidden aria-hidden="true" class="hero-progress"><div data-progress class="hero-progress__fill"></div></div>
+      </div>
+      {slides.length > 1 && <div data-carousel-controls hidden class="pointer-events-none absolute inset-x-0 top-1/2 z-10 hidden -translate-y-1/2 justify-between lg:flex">
         <button type="button" data-prev aria-label="Предыдущий слайд" class="pointer-events-auto inline-flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover"><ChevronLeft size={22} aria-hidden="true" /></button>
         <button type="button" data-next aria-label="Следующий слайд" class="pointer-events-auto inline-flex h-11 w-11 translate-x-1/2 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover"><ChevronRight size={22} aria-hidden="true" /></button>
       </div>}
-      {slides.length > 1 && <div data-mobile-carousel-controls hidden class="lg:hidden">
-        <button type="button" data-prev class="sr-only rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only">Предыдущий слайд</button>
-        <button type="button" data-next class="sr-only rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only">Следующий слайд</button>
-      </div>}
     </div>
-    {slides.length > 1 && <div data-pagination hidden aria-hidden="true" class="mt-4 flex justify-center gap-2">
-      {slides.map((_, index) => <span data-slide-indicator class:list={['h-2.5 w-2.5 rounded-full', index === 0 ? 'bg-primary' : 'bg-border-input']}></span>)}
+    {slides.length > 1 && <div data-hero-controls hidden class="mt-3 flex items-center justify-center gap-2">
+      <span class="flex items-center gap-2 px-2" aria-hidden="true">{slides.map((_, index) => <span data-slide-indicator class:list={['h-2.5 w-2.5 rounded-full', index === 0 ? 'bg-primary' : 'bg-border-input']}></span>)}</span>
     </div>}
     <p data-slide-status class="sr-only" aria-live="polite" aria-atomic="true"></p>
   </div>
@@ -45,7 +55,18 @@ const slideMobileBackgrounds = await Promise.all(slides.map(slide => slide.image
 </section>
 
 <style>
-  .hero-slide { background-image: var(--hero-image); }
+  .hero-slide { height: auto; background-image: var(--hero-image); }
+  .hero-frame { position: relative; overflow: hidden; border-radius: 0.75rem; }
+  @media (min-width: 1024px) { .hero-frame { border-radius: 1rem; } }
+  .hero-progress { position: absolute; z-index: 5; bottom: 0; left: 0; right: 0; height: 4px; background: rgb(0 0 0 / 25%); overflow: hidden; border-radius: 0 0 12px 12px; }
+  .hero-progress__fill { width: 100%; height: 100%; background: var(--color-primary); transform-origin: left; transform: scaleX(0); }
+  .hero-tooltip { position: relative; }
+  .hero-tooltip__label { position: absolute; bottom: calc(100% + 8px); right: 0; width: max-content; max-width: 200px; border-radius: 6px; padding: 6px 10px; background: var(--color-text); color: var(--color-surface); font-size: 14px; opacity: 0; visibility: hidden; pointer-events: none; }
+  .hero-tooltip:hover .hero-tooltip__label, .hero-tooltip:focus-within .hero-tooltip__label { opacity: 1; visibility: visible; }
+  [data-play-icon][hidden], [data-pause-icon][hidden] { display: none; }
+  .hero-swiper:not(.swiper-initialized) .swiper-wrapper { display: grid; }
+  .hero-swiper:not(.swiper-initialized) .swiper-slide { grid-area: 1 / 1; visibility: hidden; }
+  .hero-swiper:not(.swiper-initialized) .swiper-slide:first-child { visibility: visible; }
   @media (max-width: 639px) {
     .hero-slide { background-image: var(--hero-image-mobile); }
     .hero-slide--mascot .hero-slide__content { max-width: 70%; }
@@ -53,43 +74,73 @@ const slideMobileBackgrounds = await Promise.all(slides.map(slide => slide.image
 </style>
 
 <script>
+  import Swiper from 'swiper';
+  import { Autoplay } from 'swiper/modules';
+
   document.querySelectorAll('[data-hero-carousel]').forEach((carousel) => {
+    const container = carousel.querySelector('[data-hero-swiper]');
+    const frame = carousel.querySelector('[data-hero-frame]');
     const slides = [...carousel.querySelectorAll('[data-hero-slide]')];
+    const rotation = carousel.querySelector('[data-rotation]');
+    const controls = carousel.querySelector('[data-hero-controls]');
+    const desktopControls = carousel.querySelector('[data-carousel-controls]');
+    const rotationControls = carousel.querySelector('[data-rotation-controls]');
+    const track = carousel.querySelector('[data-progress-track]');
+    const progress = carousel.querySelector('[data-progress]');
+    const tooltip = carousel.querySelector('[data-rotation-tooltip]');
+    const pauseIcon = carousel.querySelector('[data-pause-icon]');
+    const playIcon = carousel.querySelector('[data-play-icon]');
     const dots = [...carousel.querySelectorAll('[data-slide-indicator]')];
     const status = carousel.querySelector('[data-slide-status]');
-    if (slides.length < 2) return;
-    const controls = carousel.querySelector('[data-carousel-controls]');
-    const mobileControls = carousel.querySelector('[data-mobile-carousel-controls]');
-    const pagination = carousel.querySelector('[data-pagination]');
-    if (controls) controls.hidden = false;
-    if (mobileControls) mobileControls.hidden = false;
-    if (pagination) pagination.hidden = false;
-    let active = 0;
-    const show = (index) => {
-      active = (index + slides.length) % slides.length;
-      slides.forEach((slide, i) => { slide.hidden = i !== active; });
-      dots.forEach((dot, i) => {
-        dot.classList.toggle('bg-primary', i === active);
-        dot.classList.toggle('bg-border-input', i !== active);
-      });
-      if (status) status.textContent = `Слайд ${active + 1} из ${slides.length}: ${slides[active].querySelector('h1')?.textContent || ''}`;
+    if (!(container instanceof HTMLElement) || !(frame instanceof HTMLElement) || !(rotation instanceof HTMLButtonElement) || slides.length < 2) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let rotating = !motion.matches;
+    let interacting = false;
+    const swiper = new Swiper(container, {
+      modules: [Autoplay], slidesPerView: 1, autoHeight: false, loop: true,
+      speed: motion.matches ? 0 : 400,
+      autoplay: { delay: 6000, disableOnInteraction: false },
+    });
+    const updateRotation = () => {
+      if (rotating) {
+        swiper.autoplay.start();
+        if (window.matchMedia('(hover: hover)').matches && container.matches(':hover')) swiper.autoplay.pause();
+      } else swiper.autoplay.stop();
+      const label = rotating ? 'Остановить слайдер' : 'Запустить слайдер';
+      rotation.setAttribute('aria-label', label);
+      if (tooltip) tooltip.textContent = label;
+      if (pauseIcon instanceof SVGElement) pauseIcon.toggleAttribute('hidden', !rotating);
+      if (playIcon instanceof SVGElement) playIcon.toggleAttribute('hidden', rotating);
     };
-    carousel.querySelectorAll('[data-prev]').forEach(button => button.addEventListener('click', () => show(active - 1)));
-    carousel.querySelectorAll('[data-next]').forEach(button => button.addEventListener('click', () => show(active + 1)));
-    let startX = null;
-    let startY = null;
-    carousel.addEventListener('touchstart', (event) => {
-      if (event.touches.length !== 1) return;
-      startX = event.touches[0].clientX;
-      startY = event.touches[0].clientY;
-    }, { passive: true });
-    carousel.addEventListener('touchend', (event) => {
-      if (startX === null || startY === null || !event.changedTouches.length) return;
-      const dx = event.changedTouches[0].clientX - startX;
-      const dy = event.changedTouches[0].clientY - startY;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(active + (dx < 0 ? 1 : -1));
-      startX = null;
-      startY = null;
-    }, { passive: true });
+    const updateSlides = () => {
+      slides.forEach((slide, index) => { slide.inert = index !== swiper.realIndex; slide.setAttribute('aria-hidden', String(index !== swiper.realIndex)); });
+      dots.forEach((dot, index) => { dot.classList.toggle('bg-primary', index === swiper.realIndex); dot.classList.toggle('bg-border-input', index !== swiper.realIndex); });
+      if (!rotating && progress instanceof HTMLElement) progress.style.transform = 'scaleX(0)';
+      if (interacting && status) status.textContent = `Слайд ${swiper.realIndex + 1} из ${slides.length}: ${slides[swiper.realIndex].querySelector('h1')?.textContent || ''}`;
+      interacting = false;
+    };
+    const stop = () => { if (rotating) { rotating = false; updateRotation(); } };
+    container.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse' && rotating) swiper.autoplay.pause(); });
+    container.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse' && rotating) swiper.autoplay.resume(); });
+    carousel.addEventListener('focusin', stop);
+    carousel.addEventListener('keydown', event => {
+      if (event.target !== carousel || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault(); stop(); interacting = true;
+      if (event.key === 'ArrowLeft') swiper.slidePrev(); else swiper.slideNext();
+    });
+    let rotationBeforePointer = null;
+    rotation.addEventListener('pointerdown', () => { rotationBeforePointer = rotating; });
+    rotation.addEventListener('click', event => { rotating = event.detail && rotationBeforePointer !== null ? !rotationBeforePointer : !rotating; rotationBeforePointer = null; updateRotation(); });
+    carousel.querySelectorAll('[data-prev], [data-prev-mobile]').forEach(button => button.addEventListener('click', () => { stop(); interacting = true; swiper.slidePrev(); }));
+    carousel.querySelectorAll('[data-next], [data-next-mobile]').forEach(button => button.addEventListener('click', () => { stop(); interacting = true; swiper.slideNext(); }));
+    swiper.on('sliderFirstMove', () => { stop(); interacting = true; });
+    swiper.on('slideChange', updateSlides);
+    swiper.on('autoplayTimeLeft', (_swiper, _time, remaining) => { if (progress instanceof HTMLElement) progress.style.transform = `scaleX(${1 - remaining})`; });
+    motion.addEventListener('change', event => { swiper.params.speed = event.matches ? 0 : 400; if (event.matches) stop(); });
+    updateSlides(); updateRotation();
+    if (controls instanceof HTMLElement) controls.hidden = false;
+    if (desktopControls instanceof HTMLElement) desktopControls.hidden = false;
+    if (rotationControls instanceof HTMLElement) rotationControls.hidden = false;
+    if (track instanceof HTMLElement) track.hidden = false;
   });
 </script>
