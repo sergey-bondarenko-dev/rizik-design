@@ -37,11 +37,11 @@ const title = related ? 'Похожие товары' : 'Популярные т
 const sectionId = related ? 'related-products' : 'popular-products';
 ---
 <Section id={sectionId} title={title} description="Пример ассортимента, цен и корзины" contained={contained} spaced={related} class:list={[!contained && 'pb-12']} data-products>
-    <div slot="actions" class="flex shrink-0 gap-1 sm:gap-2" data-product-controls hidden>
+    <div slot="actions" class="invisible flex shrink-0 gap-1 sm:gap-2" data-product-controls inert>
       <IconButton label="Предыдущие товары" title="Предыдущие товары" variant="primary" data-product-prev><ChevronLeft size={20} aria-hidden="true" /></IconButton>
       <IconButton label="Следующие товары" title="Следующие товары" variant="primary" data-product-next><ChevronRight size={20} aria-hidden="true" /></IconButton>
     </div>
-  <div data-product-list aria-label={title} class="swiper products-slider pb-2">
+  <div data-product-list role="group" aria-label={title} tabindex="0" class="swiper products-slider pb-2">
     <div class="swiper-wrapper">
       {products.map(product => <div class="swiper-slide !h-auto"><ProductCard {...product} /></div>)}
     </div>
@@ -59,10 +59,17 @@ const sectionId = related ? 'related-products' : 'popular-products';
     const next = section.querySelector('[data-product-next]');
     if (!(list instanceof HTMLElement) || !(previous instanceof HTMLElement) || !(next instanceof HTMLElement)) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const readLayout = () => {
+      const style = getComputedStyle(list);
+      return {
+        spaceBetween: parseFloat(style.getPropertyValue('--product-slide-gap')),
+        slidesPerGroup: Math.floor(parseFloat(style.getPropertyValue('--product-slides-visible'))),
+      };
+    };
     const swiper = new Swiper(list, {
       modules: [Navigation, A11y],
-      slidesPerView: 1.25,
-      spaceBetween: 12,
+      slidesPerView: 'auto',
+      ...readLayout(),
       speed: motion.matches ? 0 : 300,
       navigation: { prevEl: previous, nextEl: next },
       a11y: {
@@ -75,25 +82,48 @@ const sectionId = related ? 'related-products' : 'popular-products';
         lastSlideMessage: 'Последний товар',
         slideLabelMessage: 'Товар {{index}} из {{slidesLength}}',
       },
-      breakpoints: {
-        640: { slidesPerView: 2, slidesPerGroup: 2, spaceBetween: 16 },
-        1024: { slidesPerView: 4, slidesPerGroup: 4, spaceBetween: 16 },
+      on: {
+        beforeResize(instance) {
+          Object.assign(instance.params, readLayout());
+        },
       },
     });
+    list.removeAttribute('tabindex');
     motion.addEventListener('change', (event) => { swiper.params.speed = event.matches ? 0 : 300; });
-    if (controls instanceof HTMLElement) controls.hidden = false;
+    if (controls instanceof HTMLElement) {
+      controls.inert = false;
+      controls.classList.remove('invisible');
+    }
   });
 </script>
 
 <style>
-  .products-slider:not(.swiper-initialized) { overflow-x: auto; }
-  .products-slider:not(.swiper-initialized) .swiper-wrapper { gap: 12px; }
-  .products-slider:not(.swiper-initialized) .swiper-slide { width: 80%; }
+  .products-slider {
+    --product-slide-gap: 12px;
+    --product-slides-visible: 1.25;
+    --product-visible-gaps: 1;
+  }
+  .products-slider .swiper-slide {
+    width: calc((100% - var(--product-visible-gaps) * var(--product-slide-gap)) / var(--product-slides-visible));
+  }
+  .products-slider:not(.swiper-initialized) {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .products-slider:not(.swiper-initialized) .swiper-wrapper { gap: var(--product-slide-gap); }
+  .products-slider:not(.swiper-initialized) .swiper-slide { scroll-snap-align: start; }
   @media (min-width: 640px) {
-    .products-slider:not(.swiper-initialized) .swiper-wrapper { gap: 16px; }
-    .products-slider:not(.swiper-initialized) .swiper-slide { width: calc((100% - 16px) / 2); }
+    .products-slider {
+      --product-slide-gap: 16px;
+      --product-slides-visible: 2;
+      --product-visible-gaps: 1;
+    }
   }
   @media (min-width: 1024px) {
-    .products-slider:not(.swiper-initialized) .swiper-slide { width: calc((100% - 48px) / 4); }
+    .products-slider {
+      --product-slides-visible: 4;
+      --product-visible-gaps: 3;
+    }
   }
 </style>
