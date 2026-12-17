@@ -1,0 +1,18 @@
+---
+import ProductCard from './ProductCard.astro';
+import Section from './Section.astro';
+import fasteners from '../assets/products/screws-generated.png';
+
+const products = [
+  { name: 'Гипсокартон, 2500 × 1200 × 12,5 мм', price: '580', unit: 'лист' },
+  { name: 'Профиль стоечный, 50 × 50 мм, 3 м', price: '390', unit: 'шт.' },
+  { name: 'Саморезы для гипсокартона, 3,5 × 25 мм', price: '240', unit: 'уп.', image: fasteners },
+  { name: 'Шпаклёвка для швов гипсокартона, 5 кг', price: '720', unit: 'мешок' },
+];
+---
+
+<Section id="drywall-products" title="Для монтажа гипсокартона" description="Пример подборки и цен" spaced={false} class="pb-12">
+  <ul class="grid gap-3 min-[375px]:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+    {products.map(product => <li class="min-w-0"><ProductCard {...product} compact /></li>)}
+  </ul>
+</Section>

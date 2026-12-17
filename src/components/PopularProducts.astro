@@ -33,7 +33,7 @@ const products = related ? [
   { name: 'Шурупы для монтажа по дереву', price: '230', unit: 'уп.', image: fasteners },
   { name: 'Шуруповёрт аккумуляторный', price: '3 990', unit: 'шт.', image: drill },
 ];
-const title = related ? 'Похожие товары' : 'Популярные товары';
+const title = related ? 'Похожие товары' : 'Рекомендуем';
 const sectionId = related ? 'related-products' : 'popular-products';
 ---
 <Section id={sectionId} title={title} description="Пример ассортимента, цен и корзины" contained={contained} spaced={related} class:list={[!contained && 'pb-12']} data-products>
@@ -118,6 +118,12 @@ const sectionId = related ? 'related-products' : 'popular-products';
       --product-slide-gap: 16px;
       --product-slides-visible: 2;
       --product-visible-gaps: 1;
+    }
+  }
+  @media (min-width: 768px) {
+    .products-slider {
+      --product-slides-visible: 3;
+      --product-visible-gaps: 2;
     }
   }
   @media (min-width: 1024px) {
