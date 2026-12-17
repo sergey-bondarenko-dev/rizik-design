@@ -1,0 +1,8 @@
+---
+const { stock } = Astro.props;
+---
+{stock && (
+  <span class:list={['text-sm font-bold', stock === 'in-stock' ? 'text-success' : 'text-text-muted']}>
+    {stock === 'in-stock' ? 'В наличии' : stock === 'out-of-stock' ? 'Нет в наличии' : 'Наличие уточняется'}
+  </span>
+)}

@@ -1,75 +1,34 @@
 ---
-import { Image } from 'astro:assets';
-import { ChevronLeft, ChevronRight } from '@lucide/astro';
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import PopularProducts from '../../components/PopularProducts.astro';
+import ProductOverview from '../../components/ProductOverview.astro';
 import Section from '../../components/Section.astro';
-import PurchaseControl from '../../components/PurchaseControl.astro';
-import IconButton from '../../components/IconButton.astro';
-import osb from '../../assets/products/osb-generated.png';
-import 'swiper/css';
+import { osbProducts, productAttributes } from '../../data/osb-products.js';
 
-const productName = 'Плита ОСБ-3 12 мм, 1250 × 2500 мм';
+const product = osbProducts[1];
 const properties = [
-  { label: 'Тип', value: 'ОСБ-3' },
-  { label: 'Толщина', value: '12 мм' },
-  { label: 'Размер листа', value: '1250 × 2500 мм' },
-  { label: 'Единица продажи', value: 'шт.' },
-  { label: 'Производитель', value: 'Пример B' },
+  ...productAttributes(product),
+  { label: 'Материал', value: 'Ориентированно-стружечная плита' },
+  { label: 'Площадь листа', value: '3,125 м²' },
+  { label: 'Расчётный объём листа', value: '0,0375 м³' },
+  { label: 'Масса листа', value: 'Около 22 кг (пример)' },
+  { label: 'Единица продажи', value: 'Лист' },
+  { label: 'Артикул', value: product.sku },
 ];
 ---
-<Layout title={`${productName} — Рыжик`}>
+<Layout title={`${product.name} — Рыжик`}>
   <Header />
   <main class="mx-auto max-w-7xl px-3 pb-16 pt-5 sm:px-5 lg:px-8 lg:pt-8" data-product-page>
-    <nav aria-label="Хлебные крошки" class="text-sm text-text-muted">
-      <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <li><a href="/" class="underline underline-offset-4 hover:text-primary">Главная</a></li><li aria-hidden="true">/</li>
-        <li><a href="/catalog/listovye-materialy/plity-osb/" class="underline underline-offset-4 hover:text-primary">Каталог</a></li><li aria-hidden="true">/</li><li><a href="/catalog/listovye-materialy/plity-osb/" class="underline underline-offset-4 hover:text-primary">Листовые материалы</a></li><li aria-hidden="true">/</li>
-        <li><a href="/catalog/listovye-materialy/plity-osb/" class="underline underline-offset-4 hover:text-primary">Плиты ОСБ</a></li><li aria-hidden="true">/</li>
-        <li aria-current="page" class="text-text">Плита ОСБ-3, 12 мм</li>
-      </ol>
-    </nav>
-    <div class="product-overview mt-6 grid items-start gap-5">
-      <div class="product-overview-gallery min-w-0" data-product-gallery>
-        <div class="relative">
-          <div class="swiper overflow-hidden rounded-xl bg-surface" data-gallery-slider aria-label="Изображения товара">
-            <div class="swiper-wrapper">
-              {Array.from({ length: 4 }, (_, index) => <div class="swiper-slide">
-                <div class="flex aspect-[4/3] items-center justify-center p-5 sm:p-7">
-                  <Image src={osb} alt={index === 0 ? 'Пример изображения плит ОСБ' : ''} width={900} format="webp" class="h-full w-full object-contain" />
-                </div>
-              </div>)}
-            </div>
-          </div>
-          <div data-gallery-controls hidden class="gallery-controls">
-            <IconButton data-gallery-prev label="Предыдущее изображение" variant="primary"><ChevronLeft size={20} aria-hidden="true" /></IconButton>
-            <IconButton data-gallery-next label="Следующее изображение" variant="primary"><ChevronRight size={20} aria-hidden="true" /></IconButton>
-          </div>
-        </div>
-        <div class="mt-3 flex flex-wrap gap-2" aria-label="Миниатюры изображений товара">
-          {Array.from({ length: 4 }, (_, index) => <button type="button" data-gallery-thumb={index} aria-label={`Показать изображение ${index + 1}`} aria-pressed={index === 0 ? 'true' : 'false'} class="h-16 w-16 overflow-hidden rounded-lg bg-surface p-1 sm:h-20 sm:w-20">
-            <Image src={osb} alt="" width={160} format="webp" class="h-full w-full object-contain" />
-          </button>)}
-        </div>
-        <p class="mt-2 text-sm text-text-muted">Изображения приведены для примера.</p>
-      </div>
-
-      <section class="product-overview-purchase rounded-xl bg-surface p-5 sm:p-6" aria-label="Покупка товара">
-        <h1 class="text-3xl font-bold leading-tight sm:text-4xl">{productName}</h1>
-        <p class="mt-2 text-base text-text-muted sm:text-lg">Демонстрационные товар, изображение и цена</p>
-        <p class="mt-6 text-3xl font-bold">850 ₽ <span class="text-base font-normal text-text-muted">/ шт.</span></p>
-        <div class="mt-5"><PurchaseControl name={productName} unit="шт." price="850" image={osb.src} href="/product/plita-osb-3-12/" productId="osb-demo-1" showNotice /></div>
-        <div class="mt-6 space-y-3 border-t border-border pt-5">
-          <p><span class="font-bold">Наличие:</span> уточняется</p>
-          <a href="#delivery" class="font-bold text-primary underline underline-offset-4">Доставка и оплата</a>
-        </div>
-      </section>
-    </div>
+    <ProductOverview product={product} />
 
     <Section id="description" title="Описание" contained>
-      <p class="max-w-3xl text-text-muted">Описание товара будет добавлено после уточнения данных у магазина.</p>
+      <div class="max-w-prose space-y-3 leading-relaxed">
+        <p>ОСБ-3 — ориентированно-стружечная плита. Лист толщиной 12 мм и размером 1250 × 2500 мм приведён как пример материала для обшивки каркаса или устройства сплошного основания. Подходящую толщину и способ крепления выбирают по проекту и инструкции производителя.</p>
+        <p>Один лист покрывает 3,125 м² до подрезки. При расчёте количества учитывайте раскладку, проёмы и отходы. Для перевозки проверьте, помещается ли лист длиной 2,5 м в кузов.</p>
+        <p class="text-sm text-text-muted">Описание и характеристики демонстрационные. Перед покупкой сверяйте параметры с документацией производителя.</p>
+      </div>
     </Section>
     <Section id="specifications" title="Характеристики" description="Значения приведены для примера." contained>
       <dl class="max-w-3xl rounded-xl bg-surface px-5 sm:px-6">
@@ -84,50 +43,3 @@ const properties = [
   </main>
   <Footer />
 </Layout>
-
-<style>
-  .product-overview-gallery { order: 1; }
-  .product-overview-purchase { order: 2; }
-  @media (min-width: 768px) {
-    .product-overview { grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.75fr); }
-  }
-  @media (min-width: 1280px) {
-    .product-overview { grid-template-columns: minmax(0, 1.4fr) minmax(20rem, 1fr); gap: 1.5rem; }
-  }
-  [data-gallery-thumb][aria-pressed='true'] { background-color: var(--color-surface-muted); }
-  .gallery-controls { position: absolute; inset-inline: 0.5rem; top: 50%; z-index: 10; transform: translateY(-50%); justify-content: space-between; pointer-events: none; }
-  .gallery-controls:not([hidden]) { display: none; }
-  @media (min-width: 640px) { .gallery-controls:not([hidden]) { display: flex; } }
-  [data-gallery-controls] :global(button) { pointer-events: auto; }
-  [data-gallery-slider]:not(.swiper-initialized) :global(.swiper-slide:not(:first-child)) { display: none; }
-</style>
-
-<script>
-  import Swiper from 'swiper';
-  import { A11y, Navigation } from 'swiper/modules';
-
-  const page = document.querySelector('[data-product-page]');
-  if (page) {
-    const gallery = page.querySelector('[data-product-gallery]');
-    const slider = gallery?.querySelector('[data-gallery-slider]');
-    const previous = gallery?.querySelector('[data-gallery-prev]');
-    const next = gallery?.querySelector('[data-gallery-next]');
-    const galleryControls = gallery?.querySelector('[data-gallery-controls]');
-    const thumbnails = [...(gallery?.querySelectorAll('[data-gallery-thumb]') || [])];
-    if (slider instanceof HTMLElement && previous instanceof HTMLElement && next instanceof HTMLElement) {
-      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const swiper = new Swiper(slider, {
-        modules: [Navigation, A11y],
-        slidesPerView: 1,
-        speed: motion.matches ? 0 : 300,
-        navigation: { prevEl: previous, nextEl: next },
-        a11y: { prevSlideMessage: 'Предыдущее изображение', nextSlideMessage: 'Следующее изображение', firstSlideMessage: 'Первое изображение', lastSlideMessage: 'Последнее изображение', slideLabelMessage: '{{index}} из {{slidesLength}}' },
-      });
-      const updateThumbnails = () => thumbnails.forEach((thumb, index) => thumb.setAttribute('aria-pressed', String(index === swiper.activeIndex)));
-      thumbnails.forEach((thumb, index) => thumb.addEventListener('click', () => swiper.slideTo(index)));
-      swiper.on('slideChange', updateThumbnails);
-      motion.addEventListener('change', (event) => { swiper.params.speed = event.matches ? 0 : 300; });
-      if (galleryControls instanceof HTMLElement) galleryControls.hidden = false;
-    }
-  }
-</script>

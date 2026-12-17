@@ -1,0 +1,242 @@
+---
+import { Image } from "astro:assets";
+import { ZoomIn } from "@lucide/astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import ProductBadge from "./ProductBadge.astro";
+import ProductAvailability from "./ProductAvailability.astro";
+import PurchaseControl from "./PurchaseControl.astro";
+import { visibleProductAttributes } from "../data/osb-products.js";
+import osb from "../assets/products/osb-generated.png";
+import osbDetail from "../assets/products/osb.jpg";
+import "photoswipe/style.css";
+import "swiper/css";
+import "swiper/css/a11y";
+
+const { product } = Astro.props;
+const attributes = visibleProductAttributes(product, "detail");
+const price = product.price.toLocaleString("ru-RU");
+const photos = [osb, osbDetail, osb, osbDetail];
+---
+
+<Breadcrumbs
+    items={[
+        { text: "Главная", href: "/" },
+        { text: "Каталог", href: "/catalog/listovye-materialy/plity-osb/" },
+        {
+            text: "Листовые материалы",
+            href: "/catalog/listovye-materialy/plity-osb/",
+        },
+        { text: "Плиты ОСБ", href: "/catalog/listovye-materialy/plity-osb/" },
+        { text: "Плита ОСБ-3, 12 мм" },
+    ]}
+/>
+
+<div class="product-overview mt-6 grid items-start gap-4 lg:gap-x-6">
+    <div class="product-heading min-w-0">
+        <ProductBadge label={product.badge} />
+        <h1 class="mt-2 text-3xl font-bold leading-tight hyphens-auto wrap-anywhere sm:text-4xl">
+            {product.name}
+        </h1>
+        <p class="mt-2 text-sm text-text-muted">
+            Артикул: {product.sku} · демонстрационный товар
+        </p>
+    </div>
+
+    <div class="product-gallery min-w-0" data-product-gallery>
+        <div
+            data-gallery-slider
+            class="swiper product-slider aspect-square rounded-xl bg-surface"
+            aria-label="Изображения товара"
+        >
+            <div class="swiper-wrapper">
+                {photos.map((photo, index) => (
+                    <div class="swiper-slide" inert={index !== 0}>
+                        <a
+                            href={photo.src}
+                            data-product-photo
+                            data-pswp-width={photo.width}
+                            data-pswp-height={photo.height}
+                            aria-label={`Увеличить фото ${index + 1} из ${photos.length}`}
+                            class="group relative flex h-full items-center justify-center p-3 focus-visible:outline-offset-[-4px]"
+                        >
+                            <Image
+                                src={photo}
+                                alt={
+                                    photo === osb
+                                        ? "Плиты ОСБ"
+                                        : "Поверхность плиты ОСБ"
+                                }
+                                width={640}
+                                format="webp"
+                                loading={index === 0 ? "eager" : "lazy"}
+                                class="h-full w-full object-contain"
+                            />
+                            <span class="absolute right-2 bottom-2 grid size-11 place-items-center rounded-lg border border-border bg-surface group-hover:text-primary">
+                                <ZoomIn size={20} aria-hidden="true" />
+                            </span>
+                        </a>
+                    </div>
+                ))}
+            </div>
+        </div>
+        <div
+            data-gallery-thumbnails
+            inert
+            class="invisible mt-2 flex flex-wrap gap-2"
+            role="group"
+            aria-label="Миниатюры изображений товара"
+        >
+            {photos.map((photo, index) => (
+                <button
+                    type="button"
+                    data-gallery-thumb
+                    aria-label={`Показать фото ${index + 1}`}
+                    aria-pressed={index === 0 ? "true" : "false"}
+                    class="size-12 overflow-hidden rounded-lg border border-border bg-surface p-1 aria-pressed:border-primary sm:size-16"
+                >
+                    <Image
+                        src={photo}
+                        alt=""
+                        width={128}
+                        format="webp"
+                        loading="lazy"
+                        class="h-full w-full object-contain"
+                    />
+                </button>
+            ))}
+        </div>
+        <p class="mt-1 text-sm text-text-muted">
+            Изображения приведены для примера.
+        </p>
+    </div>
+
+    <section
+        class="product-purchase min-w-0 rounded-xl bg-surface p-4 sm:p-6"
+        aria-label="Покупка товара"
+    >
+        <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <p class="text-3xl font-bold tabular-nums">
+                {price}&nbsp;₽{" "}
+                <span class="text-base font-normal text-text-muted">/ шт.</span>
+            </p>
+            <ProductAvailability stock={product.stock} />
+        </div>
+        <div class="mt-4 max-w-xs">
+            {product.stock === "out-of-stock" ? (
+                <p class="text-text-muted">Покупка недоступна</p>
+            ) : (
+                <PurchaseControl
+                    name={product.name}
+                    unit="шт."
+                    price={product.price}
+                    image={osb.src}
+                    href="/product/plita-osb-3-12/"
+                    productId={product.id}
+                />
+            )}
+        </div>
+        {product.summary && (
+            <p class="mt-4 max-w-prose leading-relaxed text-text-muted">{product.summary}</p>
+        )}
+        {attributes.length > 0 && (
+            <dl class="mt-5 grid gap-x-6 gap-y-3 border-t border-border pt-4 min-[375px]:grid-cols-2">
+                {attributes.map(({ label, value }) => (
+                    <div class="min-w-0">
+                        <dt class="text-sm text-text-muted">{label}</dt>
+                        <dd class="font-medium wrap-anywhere">{value}</dd>
+                    </div>
+                ))}
+            </dl>
+        )}
+        <nav aria-label="Подробнее о товаре" class="mt-4 flex flex-wrap gap-x-5 gap-y-1">
+            <a href="#description" class="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4">Полное описание</a>
+            <a href="#specifications" class="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4">Все характеристики</a>
+            <a href="#delivery" class="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4">Доставка и оплата</a>
+        </nav>
+    </section>
+</div>
+
+<style>
+    .product-overview {
+        grid-template-areas: "heading" "gallery" "purchase";
+    }
+    .product-heading {
+        grid-area: heading;
+    }
+    .product-gallery {
+        grid-area: gallery;
+    }
+    .product-purchase {
+        grid-area: purchase;
+    }
+    .product-slider:not(.swiper-initialized)
+        :global(.swiper-slide:not(:first-child)) {
+        visibility: hidden;
+    }
+    @media (min-width: 768px) {
+        .product-overview {
+            grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+            grid-template-rows: auto 1fr;
+            grid-template-areas: "gallery heading" "gallery purchase";
+        }
+    }
+</style>
+
+<script>
+    import PhotoSwipeLightbox from "photoswipe/lightbox";
+    import Swiper from "swiper";
+    import { A11y } from "swiper/modules";
+
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const lightbox = new PhotoSwipeLightbox({
+        gallery: "[data-product-gallery]",
+        children: "[data-product-photo]",
+        pswpModule: () => import("photoswipe"),
+        showHideAnimationType: motion.matches ? "none" : "fade",
+        closeTitle: "Закрыть",
+        zoomTitle: "Изменить масштаб",
+        arrowPrevTitle: "Предыдущее фото",
+        arrowNextTitle: "Следующее фото",
+        errorMsg: "Не удалось загрузить фото",
+    });
+    lightbox.init();
+
+    const gallery = document.querySelector("[data-product-gallery]");
+    const slider = gallery?.querySelector("[data-gallery-slider]");
+    const thumbnails = gallery?.querySelector("[data-gallery-thumbnails]");
+    if (slider instanceof HTMLElement && thumbnails instanceof HTMLElement) {
+        const buttons = [
+            ...thumbnails.querySelectorAll("[data-gallery-thumb]"),
+        ];
+        const swiper = new Swiper(slider, {
+            modules: [A11y],
+            slidesPerView: 1,
+            speed: motion.matches ? 0 : 300,
+            a11y: {
+                containerRoleDescriptionMessage: "карусель",
+                slideLabelMessage: "Фото {{index}} из {{slidesLength}}",
+            },
+        });
+        const updateGallery = () => {
+            swiper.slides.forEach((slide, index) => {
+                slide.inert = index !== swiper.activeIndex;
+            });
+            buttons.forEach((button, index) =>
+                button.setAttribute(
+                    "aria-pressed",
+                    String(index === swiper.activeIndex),
+                ),
+            );
+        };
+        buttons.forEach((button, index) =>
+            button.addEventListener("click", () => swiper.slideTo(index)),
+        );
+        swiper.on("slideChange", updateGallery);
+        motion.addEventListener("change", (event) => {
+            swiper.params.speed = event.matches ? 0 : 300;
+        });
+        updateGallery();
+        thumbnails.inert = false;
+        thumbnails.classList.remove("invisible");
+    }
+</script>

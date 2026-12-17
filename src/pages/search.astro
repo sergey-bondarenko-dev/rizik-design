@@ -3,6 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ProductCard from '../components/ProductCard.astro';
+import { demoProductPresentation } from '../data/demo-product-presentation.js';
+import { osbProducts } from '../data/osb-products.js';
 import EmptyStateMascot from '../components/EmptyStateMascot.astro';
 import { buttonBase, buttonVariants } from '../components/button-styles.js';
 import { searchProducts } from '../data/search.js';
@@ -27,7 +29,8 @@ const images = { osb, cement, screws, drill };
     <p data-search-summary role="status" class="mt-6 text-text-muted"></p>
     <div data-search-grid class="search-grid mt-5 grid gap-3 sm:gap-4">
       {searchProducts.map((product, index) => <div data-search-result data-index={index} hidden>
-        <ProductCard compact name={product.name} price={product.price} unit={product.unit} image={images[product.image]} href={product.href} productId={product.productId} />
+        <ProductCard compact name={product.name} price={product.price} unit={product.unit} image={images[product.image]} href={product.href} productId={product.productId}
+          {...demoProductPresentation(osbProducts.find(item => item.id === product.productId) ?? product, index)} />
       </div>)}
     </div>
     <div data-search-empty hidden class="mt-5 rounded-xl bg-surface px-5 py-10 text-center">

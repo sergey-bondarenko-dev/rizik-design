@@ -2,18 +2,32 @@
 import { ArrowUpRight, Package } from '@lucide/astro';
 import { Image } from 'astro:assets';
 import PurchaseControl from './PurchaseControl.astro';
-const { name, detail, category, image, price, unit, availability, compact = false, href = '/product/plita-osb-3-12/', productId } = Astro.props;
+import ProductBadge from './ProductBadge.astro';
+import ProductAvailability from './ProductAvailability.astro';
+const { name, detail, category, image, price, unit, availability, stock, badge, attributes = [], compact = false, href = '/product/plita-osb-3-12/', productId } = Astro.props;
+const catalogCard = attributes.length > 0 || Boolean(stock);
 ---
 {price ? (
 <article class:list={['flex h-full min-w-0 flex-col rounded-xl bg-surface', compact ? 'p-3 sm:p-4' : 'p-4']}>
-  <a href={href} data-product-link aria-label={`Открыть товар: ${name}`} class:list={['group flex items-center justify-center overflow-hidden', compact ? 'h-40 sm:h-52' : 'h-52 sm:h-60']}>
+  <div class="relative">
+  {badge && <div class="pointer-events-none absolute left-0 top-0 z-10"><ProductBadge label={badge} /></div>}
+  <a href={href} data-product-link aria-label={`Открыть товар: ${name}`} class:list={['group flex items-center justify-center overflow-hidden', catalogCard ? 'h-28 sm:h-36' : compact ? 'h-40 sm:h-52' : 'h-52 sm:h-60']}>
     {image ? <Image src={image} alt="" width={400} format="webp" loading="lazy" class="h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" /> : <Package size={44} strokeWidth={1.2} aria-hidden="true" class="text-text-muted" />}
   </a>
+  </div>
   <h3 class:list={['mt-4 min-h-[2.5em] font-medium leading-tight wrap-anywhere', compact ? 'text-base sm:text-lg lg:text-xl' : 'text-[22px]']}><a href={href} data-product-link class="hover:underline">{name}</a></h3>
   {availability && <p class="mt-2 text-sm text-success">{availability}</p>}
+  {attributes.length > 0 && <dl class="mt-2 space-y-1 text-sm text-text-muted">
+    {attributes.map(({ label, value }) => <div class="flex flex-wrap gap-x-1"><dt>{label}:</dt><dd class="text-text">{value}</dd></div>)}
+  </dl>}
   <div class="mt-auto pt-3">
+    {stock && <p class="mb-1"><ProductAvailability stock={stock} /></p>}
     <p class:list={['font-bold tabular-nums wrap-anywhere', compact ? 'text-xl sm:text-2xl' : 'text-2xl']}><span>{price}&nbsp;₽</span> <span class="inline-block max-w-full text-sm font-normal text-text-muted">/ {unit}</span></p>
-    <div class="pt-3"><PurchaseControl name={name} unit={unit} price={price} image={image?.src} href={href} productId={productId} /></div>
+    <div class="pt-3">
+      {stock === 'out-of-stock'
+        ? <p class="flex min-h-11 items-center justify-center rounded-lg border border-border px-2 text-center text-sm text-text-muted">Покупка недоступна</p>
+        : <PurchaseControl name={name} unit={unit} price={price} image={image?.src} href={href} productId={productId} />}
+    </div>
   </div>
 </article>
 ) : (
