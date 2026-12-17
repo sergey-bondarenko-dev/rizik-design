@@ -1,0 +1,108 @@
+---
+import { Search } from '@lucide/astro';
+import { searchProducts } from '../data/search.js';
+
+const { id, images, mobile = false } = Astro.props;
+const options = {
+  minSearchLength: 1,
+  preventAutoPosition: true,
+  keepOriginalOrder: true,
+  outputEmptyTemplate: '<p class="px-3 py-2 text-sm text-text-muted" role="status">В примере ничего не найдено</p>',
+};
+---
+<form action="/search/" method="get" role="search" data-hs-combo-box={JSON.stringify(options)}
+  class:list={['relative min-w-0', mobile ? 'py-3' : 'ml-auto hidden max-w-xl flex-1 lg:block']}>
+  <div class:list={['flex items-center rounded-xl border border-border-input bg-surface hover:border-text has-[input:focus]:outline-3 has-[input:focus]:outline-offset-2 has-[input:focus]:outline-primary', mobile && 'ml-3 mr-16 flex-row-reverse']}>
+    <label for={id} class="sr-only">Поиск товаров</label>
+    <input id={id} name="q" type="search" autocomplete="off" autofocus={mobile} role="combobox" aria-autocomplete="list"
+      aria-controls={`${id}-suggestions`} aria-expanded="false" data-hs-combo-box-input
+      placeholder={mobile ? 'Название товара' : 'Поиск товаров'}
+      class="min-w-0 flex-1 bg-transparent px-3 py-2 text-base text-text placeholder:text-text-muted focus:outline-none" />
+    <button type="submit" aria-label="Показать все результаты" title="Показать все результаты" class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-text hover:text-primary focus-visible:text-primary focus-visible:outline-none motion-safe:transition-colors">
+      <Search size={21} aria-hidden="true" />
+    </button>
+  </div>
+  <p data-search-loading hidden role="status" class:list={['bg-surface px-3 py-2 text-sm text-text-muted', mobile ? 'mt-3 border-t border-border' : 'absolute inset-x-0 top-full z-50 mt-2 rounded-xl shadow-lg']}>Ищем товары…</p>
+  <div id={`${id}-suggestions`} data-hs-combo-box-output role="listbox" aria-label="Товары — пример" style="display: none"
+    class:list={['max-h-[50dvh] overflow-y-auto bg-surface p-2', mobile ? 'mt-3 border-t border-border' : 'absolute inset-x-0 top-full z-50 mt-2 rounded-xl shadow-lg']}>
+    {searchProducts.map(product => (
+      <a href={product.href} role="option" tabindex="-1" data-hs-combo-box-output-item
+        class="search-option flex items-center gap-3 rounded-lg px-3 py-2 text-base hover:bg-background">
+        <span class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-background p-1">
+          <img src={images[product.image]} alt="" width="48" height="48" loading="lazy" class="h-full w-full object-contain" />
+        </span>
+        <span data-hs-combo-box-value data-hs-combo-box-search-text={product.name}>{product.name}</span>
+        <span hidden data-hs-combo-box-search-text={`${product.name} ${product.terms}`}></span>
+      </a>
+    ))}
+  </div>
+</form>
+
+<style>
+  .search-option:global(.hs-combo-box-output-item-highlighted) {
+    background: var(--color-background);
+  }
+  .search-option:not([style*="display: none"]) {
+    display: flex !important;
+  }
+</style>
+
+<script>
+  import HSComboBox from 'preline/plugins/combobox-non-auto';
+  document.querySelectorAll<HTMLFormElement>('form[data-hs-combo-box]').forEach(form => {
+    const input = form.querySelector<HTMLInputElement>('[data-hs-combo-box-input]');
+    const loading = form.querySelector<HTMLElement>('[data-search-loading]');
+    if (!input || !loading) return;
+    let timer: number | undefined;
+    let replaying = false;
+    const cancelLoading = () => {
+      window.clearTimeout(timer);
+      loading.hidden = true;
+    };
+    input.addEventListener('input', event => {
+      if (replaying) return;
+      cancelLoading();
+      if (!input.value.trim()) return;
+      event.stopImmediatePropagation();
+      const comboBox = HSComboBox.getInstance(form, true)?.element;
+      if (comboBox?.isOpened) {
+        const query = input.value;
+        comboBox.close();
+        input.value = query;
+      }
+      loading.hidden = false;
+      // Simulate server latency until the product search uses an API.
+      timer = window.setTimeout(() => {
+        cancelLoading();
+        if (!form.getClientRects().length) return;
+        replaying = true;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        replaying = false;
+      }, 450);
+    }, { capture: true });
+    form.addEventListener('submit', cancelLoading);
+    window.addEventListener('keydown', event => {
+      if (!(event.target instanceof Node) || !form.contains(event.target)) return;
+      if (event.key === 'Escape' && !loading.hidden) {
+        cancelLoading();
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey) {
+        const selected = event.target instanceof HTMLAnchorElement && event.target.matches('[data-hs-combo-box-output-item]') ? event.target : null;
+        if (selected) {
+          event.preventDefault();
+          event.stopPropagation();
+          window.location.assign(selected.href);
+          return;
+        }
+      }
+      const comboBox = HSComboBox.getInstance(form, true)?.element;
+      if (event.key !== 'Tab' || !comboBox?.isOpened) return;
+      comboBox.close();
+      input?.focus();
+    }, { capture: true });
+  });
+  HSComboBox.autoInit();
+</script>
