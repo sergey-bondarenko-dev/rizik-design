@@ -38,7 +38,7 @@ const title = related ? 'Похожие товары' : 'Рекомендуем'
 const sectionId = related ? 'related-products' : 'popular-products';
 ---
 <Section id={sectionId} title={title} description="Пример ассортимента, цен и корзины" contained={contained} spaced={related} class:list={[!contained && 'pb-12']} data-products>
-    <div slot="actions" class:list={['invisible shrink-0 gap-1 sm:gap-2', related ? 'hidden sm:flex' : 'flex']} data-product-controls inert>
+    <div slot="actions" class="invisible hidden shrink-0 gap-2 sm:flex" data-product-controls inert>
       <IconButton label="Предыдущие товары" title="Предыдущие товары" variant="primary" data-product-prev><ChevronLeft size={20} aria-hidden="true" /></IconButton>
       <IconButton label="Следующие товары" title="Следующие товары" variant="primary" data-product-next><ChevronRight size={20} aria-hidden="true" /></IconButton>
     </div>
