@@ -1,12 +1,10 @@
----
+﻿---
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import CategoryThumbnail from '../../components/CategoryThumbnail.astro';
-import { ChevronDown } from '@lucide/astro';
-import { categories, categoryHref } from '../../data/navigation.js';
-const visibleCount = 5;
+import CategoryGrid from '../../components/CategoryGrid.astro';
+import { categories } from '../../data/navigation.js';
 ---
 <Layout title="Каталог — Рыжик">
   <Header />
@@ -14,40 +12,7 @@ const visibleCount = 5;
     <Breadcrumbs items={[{ text: 'Главная', href: '/' }, { text: 'Каталог' }]} />
     <h1 class="mt-6 text-3xl font-bold sm:text-4xl">Каталог</h1>
     <p class="mt-2 text-text-muted">Демонстрационная структура каталога</p>
-
-    <div data-category-grid class="mt-6 grid grid-cols-1 gap-x-5 gap-y-2 rounded-xl bg-surface px-4 py-6 min-[375px]:grid-cols-2 sm:gap-x-8 sm:p-8 lg:grid-cols-3 xl:grid-cols-4">
-      {categories.map((category, index) => {
-        const items = category.groups.flatMap(group => group.items);
-        const more = items.slice(visibleCount);
-        return (
-          <section aria-labelledby={`category-title-${index}`} class="row-span-2 grid min-w-0 grid-rows-subgrid">
-            <a href={categoryHref(category.title)} class="group flex min-h-11 flex-col items-start justify-end gap-2 text-text hover:text-primary">
-              <CategoryThumbnail image={category.image} scale={category.imageScale} size="catalog" />
-              <h2 id={`category-title-${index}`} class="text-lg font-bold leading-snug hyphens-auto [overflow-wrap:anywhere] group-hover:underline underline-offset-4 sm:text-xl">{category.title}</h2>
-            </a>
-            <div class="pb-7">
-              <ul>
-                {items.slice(0, visibleCount).map(item => (
-                  <li><a href={categoryHref(item)} class="flex min-h-10 items-center py-1.5 text-base hyphens-auto [overflow-wrap:anywhere] hover:text-primary hover:underline underline-offset-4">{item}</a></li>
-                ))}
-              </ul>
-              {more.length > 0 && (
-                <details class="group open:flex open:flex-col">
-                  <summary class="flex min-h-10 cursor-pointer list-none items-center gap-2 text-base font-bold text-text hover:text-primary group-open:order-last">
-                    <span class="group-open:hidden">Ещё {more.length}</span>
-                    <span class="hidden group-open:inline">Свернуть</span>
-                    <ChevronDown size={17} aria-hidden="true" class="shrink-0 motion-safe:transition-transform group-open:rotate-180" />
-                  </summary>
-                  <ul>
-                    {more.map(item => <li><a href={categoryHref(item)} class="flex min-h-10 items-center py-1.5 text-base hyphens-auto [overflow-wrap:anywhere] hover:text-primary hover:underline underline-offset-4">{item}</a></li>)}
-                  </ul>
-                </details>
-              )}
-            </div>
-          </section>
-        );
-      })}
-    </div>
+    <CategoryGrid categories={categories} />
   </main>
   <Footer />
 </Layout>
