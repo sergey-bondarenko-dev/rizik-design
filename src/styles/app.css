@@ -2,9 +2,56 @@
 @import 'preline/variants.css';
 @import './theme.css';
 @layer base {
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
   body { font-family: var(--font-project); font-size: 1rem; }
   @media (min-width: 1024px) { body { font-size: 1.125rem; } }
   button:not(:disabled) { cursor: pointer; }
   :focus-visible { outline: 3px solid #b94616; outline-offset: 3px; }
+}
+
+:root {
+  --modal-backdrop-color: color-mix(in srgb, var(--color-text) 48%, transparent);
+  --modal-backdrop-duration: 200ms;
+}
+
+dialog::backdrop,
+[data-hs-overlay-backdrop-template] {
+  background-color: var(--modal-backdrop-color);
+  transition: none;
+}
+
+dialog::backdrop {
+  opacity: 0;
+}
+
+dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog::backdrop {
+    transition: opacity var(--modal-backdrop-duration) ease-out,
+      display var(--modal-backdrop-duration) allow-discrete,
+      overlay var(--modal-backdrop-duration) allow-discrete;
+  }
+
+  @starting-style {
+    dialog[open]::backdrop { opacity: 0; }
+  }
+
+  [data-hs-overlay-backdrop-template] {
+    transition: opacity var(--modal-backdrop-duration) ease-out;
+  }
+
+  .hs-overlay-backdrop[data-hs-overlay-backdrop-template]:not(.opacity-0) {
+    animation: modal-backdrop-in var(--modal-backdrop-duration) ease-out;
+  }
+}
+
+@keyframes modal-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

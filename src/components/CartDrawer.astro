@@ -1,97 +1,101 @@
----
+﻿---
 import { X } from '@lucide/astro';
 import IconButton from './IconButton.astro';
-import EmptyStateMascot from './EmptyStateMascot.astro';
-import { buttonBase, buttonVariants } from './button-styles.js';
+import Button from './Button.astro';
+import CartEmpty from './CartEmpty.astro';
+import OrderItems from './OrderItems.astro';
 ---
-<dialog data-cart-dialog aria-labelledby="cart-title" class="cart-drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none max-w-none bg-surface p-0 text-text shadow-xl backdrop:bg-text/40">
+<dialog id="cart-drawer" data-cart-dialog aria-labelledby="cart-title" class="cart-drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh w-full max-h-none max-w-md bg-surface p-0 text-text shadow-xl">
   <div class="flex h-full flex-col">
-    <div class="flex items-center justify-between gap-4 border-b border-border px-4 py-4 sm:px-6">
-      <div><h2 id="cart-title" class="text-2xl font-bold">Корзина</h2><p class="mt-1 text-sm text-text-muted">Демонстрационные товары и цены</p></div>
-      <IconButton data-cart-close label="Закрыть корзину"><X size={22} aria-hidden="true" /></IconButton>
+    <div class="flex items-center justify-between gap-4 border-b border-border px-4 py-3 sm:px-6">
+      <h2 id="cart-title" class="text-xl font-bold">Корзина</h2>
+      <IconButton data-cart-close autofocus label="Закрыть корзину"><X size={22} aria-hidden="true" /></IconButton>
     </div>
-    <div data-cart-empty hidden class="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
-      <EmptyStateMascot />
-      <p class="mt-4 text-xl font-bold">В корзине пока пусто</p>
-      <p class="mt-2 text-text-muted">Выберите товары в каталоге.</p>
-      <a href="/catalog/listovye-materialy/plity-osb/" class:list={[buttonBase, buttonVariants.primary, 'mt-6 px-5 py-3']}>Перейти в каталог</a>
+    <CartEmpty drawer />
+    <div data-cart-filled hidden class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6">
+      <OrderItems editable compact />
     </div>
-    <div data-cart-filled hidden class="min-h-0 flex-1 overflow-y-auto px-4 sm:px-6">
-      <ul data-cart-items class="divide-y divide-border" aria-label="Товары в корзине"></ul>
+    <div data-cart-footer hidden class="border-t border-border px-4 py-4 sm:px-6">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <span class="font-bold">Сумма товаров</span><strong data-cart-total class="text-2xl"></strong>
+      </div>
+      <p class="mt-1 text-sm text-text-muted">Без доставки. Цены демонстрационные.</p>
+      <div class="mt-4 grid gap-2">
+        <Button href="/checkout/" variant="purchase">Оформить заказ</Button>
+        <Button href="/cart/" variant="secondary">Перейти в корзину</Button>
+      </div>
     </div>
-    <div data-cart-footer hidden class="border-t border-border bg-surface px-4 py-5 sm:px-6">
-      <div class="flex items-baseline justify-between gap-4"><span class="font-bold">Сумма товаров</span><strong data-cart-total class="text-2xl"></strong></div>
-      <p class="mt-2 text-sm text-text-muted">Без учёта доставки. Цены приведены для примера.</p>
-      <a href="/checkout/" data-cart-checkout class:list={[buttonBase, buttonVariants.purchase, 'mt-5 w-full px-5 py-3']}>Оформить заказ</a>
-    </div>
+    <p data-cart-status role="status" class="sr-only"></p>
   </div>
 </dialog>
 
 <style>
-  .cart-drawer { width: min(100%, 32rem); }
-  [data-cart-empty]:not([hidden]) { display: flex; }
-  [data-cart-filled][hidden], [data-cart-footer][hidden] { display: none; }
+  html:has(.cart-drawer[open]) { overflow: hidden; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cart-drawer {
+      translate: 100% 0;
+      transition: translate 300ms, display 300ms allow-discrete, overlay 300ms allow-discrete;
+    }
+    .cart-drawer[open] { translate: 0 0; }
+    @starting-style {
+      .cart-drawer[open] { translate: 100% 0; }
+    }
+  }
 </style>
 
 <script>
-  import { readCart, changeCart, openCart } from '../scripts/cart.js';
+  import { readCart, cartSubtotal, formatPrice, openCart } from '../scripts/cart.js';
+  import { renderOrderItems } from '../scripts/order-items.js';
 
   const dialog = document.querySelector('[data-cart-dialog]');
   if (dialog instanceof HTMLDialogElement) {
     const empty = dialog.querySelector('[data-cart-empty]');
     const filled = dialog.querySelector('[data-cart-filled]');
     const footer = dialog.querySelector('[data-cart-footer]');
-    const list = dialog.querySelector('[data-cart-items]');
+    const list = dialog.querySelector('[data-order-items]');
     const total = dialog.querySelector('[data-cart-total]');
-    let opener = null;
-    const price = (amount) => `${new Intl.NumberFormat('ru-RU').format(amount)} ₽`;
-    const render = () => {
-      const focused = document.activeElement instanceof HTMLElement && dialog.contains(document.activeElement) ? { id: document.activeElement.dataset.cartItemId, action: document.activeElement.dataset.cartAction } : null;
+    const status = dialog.querySelector('[data-cart-status]');
+    const close = dialog.querySelector('[data-cart-close]');
+    const triggers = document.querySelectorAll('[data-cart-open]');
+    let opener;
+
+    function render(announce = false) {
       const items = readCart();
       const count = items.reduce((sum, item) => sum + item.quantity, 0);
-      document.querySelectorAll('[data-cart-open]').forEach((button) => {
+      triggers.forEach(button => {
         button.setAttribute('aria-label', count ? `Корзина, товаров: ${count}` : 'Корзина');
-        let badge = button.querySelector('[data-cart-badge]');
-        if (count && !badge) { badge = document.createElement('span'); badge.setAttribute('data-cart-badge', ''); badge.setAttribute('aria-hidden', 'true'); badge.className = 'absolute right-0 top-0 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold leading-none text-primary-foreground'; button.append(badge); }
-        if (badge) { if (!count) badge.remove(); else badge.textContent = count > 99 ? '99+' : String(count); }
+        const badge = button.querySelector('[data-cart-badge]');
+        badge.hidden = count === 0;
+        badge.textContent = count > 99 ? '99+' : String(count);
       });
-      if (empty instanceof HTMLElement) empty.hidden = items.length > 0;
-      if (filled instanceof HTMLElement) filled.hidden = items.length === 0;
-      if (footer instanceof HTMLElement) footer.hidden = items.length === 0;
-      if (total) total.textContent = price(items.reduce((sum, item) => sum + item.price * item.quantity, 0));
-      if (!list) return;
-      list.replaceChildren();
-      items.forEach((item) => {
-        const row = document.createElement('li'); row.className = 'flex gap-4 py-5';
-        const picture = document.createElement('div'); picture.className = 'flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-background p-2';
-        if (item.image && item.image.startsWith('/')) { const img = document.createElement('img'); img.src = item.image; img.alt = ''; img.className = 'h-full w-full object-contain'; picture.append(img); }
-        const body = document.createElement('div'); body.className = 'min-w-0 flex-1';
-        const title = document.createElement('a'); title.href = '/product/plita-osb-3-12/'; title.className = 'block font-bold leading-tight hover:text-primary hover:underline'; title.textContent = item.name;
-        const unitPrice = document.createElement('p'); unitPrice.className = 'mt-2 text-sm text-text-muted'; unitPrice.textContent = `${price(item.price)} / ${item.unit || 'шт.'} · ${price(item.price * item.quantity)}`;
-        const controls = document.createElement('div'); controls.className = 'mt-3 flex flex-wrap items-center justify-between gap-3';
-        const stepper = document.createElement('div'); stepper.className = 'flex items-center rounded-lg border border-border-input';
-        const minus = document.createElement('button'); minus.type = 'button'; minus.className = 'h-11 w-11 rounded-lg text-xl'; minus.textContent = '−'; minus.setAttribute('aria-label', `Уменьшить количество: ${item.name}`); minus.addEventListener('click', () => changeCart(item, item.quantity - 1));
-        const number = document.createElement('span'); number.className = 'min-w-8 text-center font-bold'; number.textContent = String(item.quantity);
-        const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'h-11 w-11 rounded-lg text-xl'; plus.textContent = '+'; plus.setAttribute('aria-label', `Увеличить количество: ${item.name}`); plus.addEventListener('click', () => changeCart(item, item.quantity + 1));
-        [minus, plus].forEach((button, index) => { button.dataset.cartItemId = item.id; button.dataset.cartAction = index ? 'plus' : 'minus'; });
-        stepper.append(minus, number, plus);
-        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'min-h-11 text-sm text-text-muted underline underline-offset-4 hover:text-primary'; remove.textContent = 'Удалить'; remove.setAttribute('aria-label', `Удалить из корзины: ${item.name}`); remove.addEventListener('click', () => changeCart(item, 0));
-        remove.dataset.cartItemId = item.id; remove.dataset.cartAction = 'remove';
-        controls.append(stepper, remove); body.append(title, unitPrice, controls); row.append(picture, body); list.append(row);
-      });
-      if (focused?.action) {
-        const target = [...list.querySelectorAll('[data-cart-action]')].find(button => button.dataset.cartItemId === focused.id && button.dataset.cartAction === focused.action);
-        if (target instanceof HTMLElement) target.focus();
-        else dialog.querySelector('[data-cart-close]')?.focus();
-      }
-    };
-    window.addEventListener('rizhik-cart-change', render);
-    window.addEventListener('storage', render);
-    document.querySelectorAll('[data-cart-open]').forEach(button => button.addEventListener('click', () => openCart(button)));
-    window.addEventListener('rizhik-cart-open', (event) => { if (!dialog.open) { opener = event.detail?.trigger || document.activeElement; render(); dialog.showModal(); } });
-    dialog.querySelector('[data-cart-close]')?.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-    dialog.addEventListener('close', () => { if (opener instanceof HTMLElement && opener.isConnected) opener.focus(); });
+      empty.hidden = count > 0;
+      filled.hidden = count === 0;
+      footer.hidden = count === 0;
+      total.textContent = formatPrice(cartSubtotal(items));
+      renderOrderItems(list, items, () => close);
+      if (announce && dialog.open) status.textContent = count ? `Сумма товаров: ${total.textContent}` : 'Корзина пуста';
+    }
+
+    window.addEventListener('rizhik-cart-change', () => render(true));
+    window.addEventListener('storage', () => render(true));
+    window.addEventListener('pageshow', () => render());
+    triggers.forEach(button => button.addEventListener('click', () => openCart(button)));
+    window.addEventListener('rizhik-cart-open', event => {
+      if (dialog.open) return;
+      opener = event.detail?.trigger || document.activeElement;
+      render();
+      status.textContent = '';
+      dialog.showModal();
+    });
+
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    });
     render();
   }
 </script>

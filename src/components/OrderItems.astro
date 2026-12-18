@@ -1,0 +1,30 @@
+---
+import { Minus, Plus } from '@lucide/astro';
+import IconButton from './IconButton.astro';
+const { editable = false, compact = false } = Astro.props;
+---
+<div data-order-items>
+  <ul class="divide-y divide-border" aria-label="Товары"></ul>
+  <template>
+    <li class:list={['flex min-w-0 items-start gap-3 py-4 sm:gap-4', !compact && 'sm:py-5']}>
+      <img data-image hidden alt="" class:list={['shrink-0 rounded-lg bg-background object-contain p-1', compact ? 'size-14' : 'size-16 sm:size-20']} />
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <div class="min-w-0 flex-1 basis-32">
+            <a data-name class="block font-semibold leading-snug hyphens-auto [overflow-wrap:anywhere] [&[href]:hover]:underline"></a>
+            <p data-unit class="mt-1 text-sm text-text-muted"></p>
+          </div>
+          <strong data-line class="whitespace-nowrap"></strong>
+        </div>
+        {editable && <div class="mt-2 flex flex-wrap items-center gap-x-4">
+          <div class="inline-flex items-center rounded-lg border border-border-input" role="group">
+            <IconButton data-action="minus" label="Уменьшить количество"><Minus size={18} aria-hidden="true" /></IconButton>
+            <span data-quantity class="min-w-8 px-1 text-center font-bold"></span>
+            <IconButton data-action="plus" label="Увеличить количество"><Plus size={18} aria-hidden="true" /></IconButton>
+          </div>
+          <button type="button" data-action="remove" class="min-h-11 text-sm text-text-muted underline underline-offset-4 hover:text-text">Удалить</button>
+        </div>}
+      </div>
+    </li>
+  </template>
+</div>

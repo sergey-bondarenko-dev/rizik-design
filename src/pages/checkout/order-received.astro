@@ -1,0 +1,97 @@
+﻿---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Button from '../../components/Button.astro';
+import OrderItems from '../../components/OrderItems.astro';
+import { CircleCheck } from '@lucide/astro';
+---
+<Layout title="Подтверждение заказа — Рыжик">
+  <Header />
+  <main class="mx-auto max-w-7xl px-3 pb-16 pt-6 sm:px-5 lg:px-8 lg:pt-8">
+    <div data-order hidden>
+      <div class="flex items-start gap-3">
+        <CircleCheck size={30} aria-hidden="true" class="mt-1 shrink-0 text-success" />
+        <div>
+          <h1 class="text-3xl font-bold sm:text-4xl">Оплата прошла успешно</h1>
+          <p class="mt-2 text-text-muted lg:text-lg">Это демонстрация. Деньги не списаны, заказ в магазин не отправлен.</p>
+        </div>
+      </div>
+      <dl class="mt-6 grid grid-cols-2 gap-4 rounded-xl border border-border bg-surface p-4 sm:grid-cols-4 sm:p-6">
+        <div><dt class="text-text-muted">Заказ</dt><dd data-value="id" class="mt-1 font-bold"></dd></div>
+        <div><dt class="text-text-muted">Дата</dt><dd data-value="date" class="mt-1 font-bold"></dd></div>
+        <div><dt class="text-text-muted">Способ оплаты</dt><dd data-value="payment" class="mt-1 font-bold"></dd></div>
+        <div><dt class="text-text-muted">Сумма заказа</dt><dd data-value="total" class="mt-1 font-bold"></dd></div>
+      </dl>
+
+      <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,24rem)] lg:items-start">
+        <section class="min-w-0 rounded-xl bg-surface p-4 sm:p-6" aria-labelledby="order-details-title">
+          <h2 id="order-details-title" class="text-xl font-bold">Состав заказа</h2>
+          <OrderItems compact />
+          <dl class="space-y-3 border-t border-border pt-4">
+            <div class="flex justify-between gap-3"><dt>Товары</dt><dd data-value="subtotal"></dd></div>
+            <div class="flex justify-between gap-3"><dt data-value="delivery"></dt><dd data-value="shipping"></dd></div>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-border pt-3 font-bold">
+              <dt>Итого</dt><dd data-value="total" class="text-2xl"></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="min-w-0 rounded-xl bg-surface p-4 [overflow-wrap:anywhere] sm:p-6" aria-labelledby="order-recipient-title">
+          <h2 id="order-recipient-title" class="text-xl font-bold">Получение заказа</h2>
+          <p data-value="delivery" class="mt-4 font-bold"></p>
+          <p data-value="destination" class="mt-1 text-text-muted"></p>
+          <p data-value="name" class="mt-4 font-bold"></p>
+          <p data-value="phone" class="mt-1 text-text-muted"></p>
+          <p data-value="email" class="text-text-muted empty:hidden"></p>
+          <div data-order-note hidden class="mt-4 border-t border-border pt-4">
+            <p class="font-bold">Комментарий</p>
+            <p data-value="note" class="mt-1 whitespace-pre-wrap text-text-muted"></p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <header data-no-order hidden>
+      <h1 class="text-3xl font-bold sm:text-4xl">Демонстрационный заказ не найден</h1>
+      <p class="mt-2 text-text-muted">Подтверждение доступно в той вкладке, где оформлен заказ.</p>
+    </header>
+    <Button href="/catalog/listovye-materialy/plity-osb/" variant="secondary" class="mt-6">Перейти в каталог</Button>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  import { formatPrice } from '../../scripts/cart.js';
+  import { readDemoOrder, deliveryOptions, paymentLabel } from '../../scripts/demo-order.js';
+  import { renderOrderItems } from '../../scripts/order-items.js';
+
+  const confirmation = document.querySelector<HTMLElement>('[data-order]')!;
+  const fallback = document.querySelector<HTMLElement>('[data-no-order]')!;
+  const order = readDemoOrder(new URLSearchParams(location.search).get('order'));
+  if (!order) {
+    fallback.hidden = false;
+  } else {
+    const values = {
+      id: `№ ${order.id}`,
+      date: new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium' }).format(new Date(order.date)),
+      payment: paymentLabel,
+      total: formatPrice(order.subtotal + order.shipping),
+      subtotal: formatPrice(order.subtotal),
+      delivery: deliveryOptions[order.delivery].label,
+      shipping: order.shipping ? formatPrice(order.shipping) : 'Бесплатно',
+      destination: order.delivery === 'delivery' ? order.address : 'Пункт выдачи «Рыжик» (демо)',
+      name: order.name,
+      phone: order.phone,
+      email: order.email,
+      note: order.note,
+    };
+
+    confirmation.querySelectorAll<HTMLElement>('[data-value]').forEach(node => {
+      node.textContent = values[node.dataset.value as keyof typeof values] || '';
+    });
+    confirmation.querySelector<HTMLElement>('[data-order-note]')!.hidden = !order.note;
+    renderOrderItems(confirmation.querySelector('[data-order-items]'), order.items);
+    confirmation.hidden = false;
+  }
+</script>

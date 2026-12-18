@@ -1,0 +1,59 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Button from '../components/Button.astro';
+import CartEmpty from '../components/CartEmpty.astro';
+import OrderItems from '../components/OrderItems.astro';
+---
+<Layout title="Корзина — Рыжик">
+  <Header />
+  <main data-cart-page class="mx-auto max-w-7xl px-3 pb-16 pt-6 sm:px-5 lg:px-8 lg:pt-8">
+    <Breadcrumbs items={[{ text: 'Главная', href: '/' }, { text: 'Корзина' }]} />
+    <h1 class="mt-6 text-3xl font-bold sm:text-4xl">Корзина</h1>
+    <CartEmpty />
+    <div data-cart-content hidden class="mt-8 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,24rem)] lg:items-start [&:not([hidden])]:grid">
+      <section class="min-w-0 rounded-xl bg-surface px-4 py-2 sm:px-6" aria-labelledby="cart-products-title">
+        <h2 id="cart-products-title" tabindex="-1" class="border-b border-border py-3 text-xl font-bold">Товары</h2>
+        <OrderItems editable />
+      </section>
+      <aside class="min-w-0 rounded-xl bg-surface p-4 sm:p-6 lg:sticky lg:top-24" aria-labelledby="cart-summary-title">
+        <h2 id="cart-summary-title" class="text-xl font-bold">Итого в корзине</h2>
+        <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-border pt-4">
+          <span>Сумма товаров</span><strong data-subtotal class="text-2xl"></strong>
+        </div>
+        <p class="mt-2 text-text-muted">Доставка рассчитывается при оформлении. Товары и цены демонстрационные.</p>
+        <Button href="/checkout/" variant="purchase" class="mt-5 w-full">Перейти к оформлению</Button>
+      </aside>
+    </div>
+    <p data-cart-status role="status" class="sr-only"></p>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  import { readCart, cartSubtotal, formatPrice } from '../scripts/cart.js';
+  import { renderOrderItems } from '../scripts/order-items.js';
+
+  const page = document.querySelector('[data-cart-page]');
+  const empty = page.querySelector('[data-cart-empty]');
+  const content = page.querySelector('[data-cart-content]');
+  const list = page.querySelector('[data-order-items]');
+  const subtotal = page.querySelector('[data-subtotal]');
+  const status = page.querySelector('[data-cart-status]');
+
+  function render(announce = false) {
+    const items = readCart();
+    empty.hidden = items.length > 0;
+    content.hidden = items.length === 0;
+    subtotal.textContent = formatPrice(cartSubtotal(items));
+    renderOrderItems(list, items, () => items.length ? page.querySelector('#cart-products-title') : empty.querySelector('h2'));
+    if (announce) status.textContent = items.length ? `Сумма товаров: ${subtotal.textContent}` : 'Корзина пуста';
+  }
+
+  window.addEventListener('rizhik-cart-change', () => render(true));
+  window.addEventListener('storage', () => render(true));
+  window.addEventListener('pageshow', () => render());
+  render();
+</script>

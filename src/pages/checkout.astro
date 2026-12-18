@@ -1,171 +1,317 @@
+﻿---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Button from "../components/Button.astro";
+import CartEmpty from "../components/CartEmpty.astro";
+import OrderItems from "../components/OrderItems.astro";
+import TextField from "../components/TextField.astro";
+import { CreditCard } from "@lucide/astro";
+import { formatPrice } from "../scripts/cart.js";
+import { deliveryOptions, paymentLabel } from "../scripts/demo-order.js";
 ---
-import Layout from '../layouts/Layout.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import TextField from '../components/TextField.astro';
-import EmptyStateMascot from '../components/EmptyStateMascot.astro';
-import IconButton from '../components/IconButton.astro';
-import { Minus, Plus, Trash2 } from '@lucide/astro';
-import { buttonBase, buttonVariants } from '../components/button-styles.js';
 
-const purchaseButton = `${buttonBase} ${buttonVariants.purchase} w-full px-5 py-3`;
----
 <Layout title="Оформление заказа — Рыжик">
-  <Header />
-  <main class="mx-auto max-w-7xl px-3 pb-16 pt-6 sm:px-5 lg:px-8 lg:pt-8" data-checkout>
-    <nav aria-label="Хлебные крошки" class="text-sm text-text-muted"><a href="/" class="underline underline-offset-4 hover:text-primary">Главная</a><span aria-hidden="true"> / </span><span aria-current="page" class="text-text">Оформление заказа</span></nav>
-    <h1 class="mt-6 text-3xl font-bold sm:text-4xl">Оформление заказа</h1>
-    <p class="mt-2 text-base text-text-muted lg:text-lg">Демонстрационное оформление: заказ и оплата не отправляются.</p>
+    <Header />
+    <main
+        data-checkout
+        class="mx-auto max-w-7xl px-3 pb-16 pt-6 sm:px-5 lg:px-8 lg:pt-8"
+    >
+        <Breadcrumbs
+            items={[
+                { text: "Главная", href: "/" },
+                { text: "Корзина", href: "/cart/" },
+                { text: "Оформление заказа" },
+            ]}
+        />
+        <h1 class="mt-6 text-3xl font-bold sm:text-4xl">Оформление заказа</h1>
+        <p class="mt-2 text-text-muted lg:text-lg">
+            Демонстрационное оформление. Используйте вымышленные контакты.
+        </p>
+        <CartEmpty />
 
-    <section data-checkout-empty hidden class="mt-8 rounded-xl bg-surface px-5 py-10 text-center">
-      <EmptyStateMascot />
-      <h2 data-checkout-empty-title tabindex="-1" class="mt-4 text-2xl font-bold">В корзине пока пусто</h2>
-      <p class="mt-3 text-text-muted">Добавьте товары, чтобы продолжить оформление.</p>
-      <a href="/catalog/listovye-materialy/plity-osb/" class:list={[buttonBase, buttonVariants.primary, 'mt-6 px-5 py-3']}>Перейти в каталог</a>
-    </section>
+        <form
+            data-checkout-form
+            data-checkout-content
+            hidden
+            class="mt-8 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,24rem)] lg:items-start [&:not([hidden])]:grid"
+        >
+            <fieldset data-checkout-fields class="min-w-0 space-y-5">
+                <legend class="sr-only">Данные заказа</legend>
+                <section
+                    class="rounded-xl bg-surface p-4 sm:p-6"
+                    aria-labelledby="recipient-title"
+                >
+                    <h2 id="recipient-title" class="text-xl font-bold">
+                        Контактные данные
+                    </h2>
+                    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                        <TextField
+                            id="checkout-name"
+                            name="name"
+                            label="Имя получателя"
+                            required
+                        />
+                        <TextField
+                            id="checkout-phone"
+                            name="phone"
+                            label="Телефон"
+                            type="tel"
+                            required
+                        />
+                        <TextField
+                            id="checkout-email"
+                            name="email"
+                            label="Электронная почта"
+                            type="email"
+                            hint="Необязательно"
+                        />
+                    </div>
+                </section>
 
-    <div data-checkout-content hidden class="checkout-layout mt-8">
-      <form id="checkout-form" data-checkout-form class="min-w-0 space-y-5">
-        <section class="rounded-xl bg-surface p-5 sm:p-6" aria-labelledby="recipient-title">
-          <h2 id="recipient-title" class="text-2xl font-bold">Получатель</h2>
-          <p class="mt-2 text-text-muted">Контакты для связи по заказу.</p>
-          <div class="mt-5 grid gap-5 sm:grid-cols-2">
-            <TextField id="checkout-name" name="name" label="Имя" required />
-            <TextField id="checkout-phone" name="phone" label="Телефон" type="tel" required />
-            <TextField id="checkout-email" name="email" label="Электронная почта" type="email" hint="Необязательно" />
-          </div>
-        </section>
+                <section
+                    class="rounded-xl bg-surface p-4 sm:p-6"
+                    aria-labelledby="delivery-title"
+                >
+                    <h2 id="delivery-title" class="text-xl font-bold">
+                        Получение заказа
+                    </h2>
+                    <fieldset class="mt-4 grid gap-2 sm:grid-cols-2">
+                        <legend class="sr-only">Способ получения</legend>
+                        {Object.entries(deliveryOptions).map(
+                            ([value, option]) => (
+                                <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border-input px-3 py-2 has-checked:border-primary">
+                                    <input
+                                        type="radio"
+                                        name="delivery"
+                                        value={value}
+                                        checked={value === "delivery"}
+                                        class="size-5 shrink-0 accent-primary"
+                                    />
+                                    <span class="flex-1">{option.label}</span>
+                                    <span class="whitespace-nowrap text-sm text-text-muted">
+                                        {option.price
+                                            ? formatPrice(option.price)
+                                            : "Бесплатно"}
+                                    </span>
+                                </label>
+                            ),
+                        )}
+                    </fieldset>
+                    <div data-delivery-address class="mt-4">
+                        <TextField
+                            id="checkout-address"
+                            name="address"
+                            label="Адрес доставки"
+                            placeholder="Город, улица, дом"
+                            required
+                        />
+                    </div>
+                    <p data-pickup-note hidden class="mt-4 text-text-muted">
+                        В прототипе используется условный пункт выдачи «Рыжик».
+                    </p>
+                    <details class="mt-4">
+                        <summary class="w-fit cursor-pointer py-2 font-semibold">
+                            Добавить комментарий
+                        </summary>
+                        <label for="checkout-note" class="sr-only">
+                            Комментарий к заказу
+                        </label>
+                        <textarea
+                            id="checkout-note"
+                            name="note"
+                            rows="3"
+                            class="mt-2 block w-full rounded-xl border border-border-input bg-surface px-3 py-2 text-base"
+                        ></textarea>
+                    </details>
+                </section>
 
-        <section class="rounded-xl bg-surface p-5 sm:p-6" aria-labelledby="delivery-title">
-          <h2 id="delivery-title" class="text-2xl font-bold">Получение</h2>
-          <p class="mt-2 text-text-muted">Способы и условия показаны для примера.</p>
-          <fieldset class="mt-4"><legend class="sr-only">Способ получения</legend>
-            <div class="flex flex-wrap gap-x-8 gap-y-2">
-              <label class="inline-flex min-h-11 cursor-pointer items-center gap-3"><input type="radio" name="delivery" value="delivery" checked class="size-5 accent-primary" />Доставка</label>
-              <label class="inline-flex min-h-11 cursor-pointer items-center gap-3"><input type="radio" name="delivery" value="pickup" class="size-5 accent-primary" />Самовывоз</label>
-            </div>
-          </fieldset>
-          <div data-delivery-address class="mt-4"><TextField id="checkout-address" name="address" label="Адрес доставки" placeholder="Город, улица, дом, квартира или офис" required /></div>
-          <p data-pickup-note hidden class="mt-4 text-text-muted">Адрес и условия самовывоза будут уточнены у магазина.</p>
-          <div class="mt-5"><label for="checkout-note" class="block text-base font-bold">Комментарий к заказу <span class="font-normal text-text-muted">(необязательно)</span></label><textarea id="checkout-note" name="note" rows="3" class="mt-2 block w-full rounded-xl border border-border-input bg-surface px-3 py-2 text-base"></textarea></div>
-        </section>
+                <section
+                    class="rounded-xl bg-surface p-4 sm:p-6"
+                    aria-labelledby="payment-title"
+                >
+                    <h2 id="payment-title" class="text-xl font-bold">
+                        Оплата
+                    </h2>
+                    <div class="mt-4 flex items-center gap-3 rounded-lg border border-border px-3 py-3 font-semibold">
+                        <CreditCard
+                            size={22}
+                            aria-hidden="true"
+                            class="shrink-0"
+                        />{" "}
+                        {paymentLabel}
+                    </div>
+                    <p class="mt-3 text-text-muted">
+                        Оплата имитируется. Деньги не списываются.
+                    </p>
+                </section>
+            </fieldset>
 
-        <section class="rounded-xl bg-surface p-5 sm:p-6" aria-labelledby="payment-title">
-          <h2 id="payment-title" class="text-2xl font-bold">Оплата</h2>
-          <label class="mt-4 inline-flex min-h-11 items-center gap-3"><input type="radio" name="payment" value="online" checked class="size-5 accent-primary" />Онлайн на сайте</label>
-          <p class="mt-2 text-text-muted">Способ оплаты показан для примера, платёж не выполняется.</p>
-        </section>
-      </form>
-
-      <aside class="checkout-summary rounded-xl bg-surface p-5 sm:p-6" aria-labelledby="order-summary-title">
-        <h2 id="order-summary-title" tabindex="-1" class="text-2xl font-bold">Ваш заказ</h2>
-        <ul data-checkout-items class="mt-4 divide-y divide-border" aria-label="Товары в заказе"></ul>
-        <div class="mt-5 space-y-3 border-t border-border pt-5">
-          <div class="flex justify-between gap-4"><span>Товары</span><span data-checkout-subtotal></span></div>
-          <div class="flex justify-between gap-4"><span>Доставка</span><span class="text-right text-text-muted">Уточняется</span></div>
-          <div class="flex items-baseline justify-between gap-4 pt-2"><span class="font-bold">Сумма товаров</span><strong data-checkout-total class="text-2xl"></strong></div>
-        </div>
-        <button type="submit" form="checkout-form" class:list={[purchaseButton, 'mt-5']}>Оформить заказ</button>
-        <p data-checkout-message role="status" class="mt-3 text-sm text-text-muted lg:text-base"></p>
-      </aside>
-    </div>
-  </main>
-  <template data-checkout-controls>
-    <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center rounded-lg border border-border-input" role="group">
-        <IconButton data-order-minus label="Уменьшить количество"><Minus size={20} aria-hidden="true" /></IconButton>
-        <span data-order-quantity class="min-w-8 px-1 text-center text-base font-bold"></span>
-        <IconButton data-order-plus label="Увеличить количество"><Plus size={20} aria-hidden="true" /></IconButton>
-      </div>
-      <IconButton data-order-remove label="Удалить товар" title="Удалить товар"><Trash2 size={20} aria-hidden="true" /></IconButton>
-    </div>
-  </template>
-  <Footer />
+            <aside
+                class="min-w-0 rounded-xl bg-surface p-4 sm:p-6"
+                aria-labelledby="order-summary-title"
+            >
+                <h2 id="order-summary-title" class="text-xl font-bold">
+                    Ваш заказ
+                </h2>
+                <OrderItems compact />
+                <dl
+                    class="space-y-3 border-t border-border pt-4"
+                    aria-live="polite"
+                >
+                    <div class="flex justify-between gap-3">
+                        <dt>Товары</dt>
+                        <dd data-subtotal></dd>
+                    </div>
+                    <div class="flex justify-between gap-3">
+                        <dt data-delivery-label>Доставка</dt>
+                        <dd data-shipping></dd>
+                    </div>
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-border pt-3 font-bold">
+                        <dt>К оплате</dt>
+                        <dd data-total class="text-2xl"></dd>
+                    </div>
+                </dl>
+                <Button
+                    type="submit"
+                    data-checkout-submit
+                    variant="purchase"
+                    loadingIndicator
+                    class="mt-5 w-full"
+                >
+                    <span data-submit-label>Оплатить заказ</span>
+                </Button>
+                <p
+                    data-checkout-message
+                    role="status"
+                    class="mt-3 text-text-muted empty:hidden"
+                ></p>
+                <a
+                    href="/cart/"
+                    class="mt-3 flex min-h-11 items-center justify-center underline underline-offset-4 hover:text-primary"
+                >
+                    Вернуться в корзину
+                </a>
+            </aside>
+        </form>
+    </main>
+    <Footer />
 </Layout>
 
-<style>
-  .checkout-layout:not([hidden]) { display: grid; gap: 1.25rem; }
-  @media (min-width: 1024px) {
-    .checkout-layout:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(19rem, 24rem); align-items: start; }
-    .checkout-summary { position: sticky; top: 5rem; }
-  }
-</style>
-
 <script>
-  import { readCart, changeCart } from '../scripts/cart.js';
+    import { readCart, cartSubtotal, formatPrice } from "../scripts/cart.js";
+    import {
+        completeDemoOrder,
+        deliveryOptions,
+    } from "../scripts/demo-order.js";
+    import { renderOrderItems } from "../scripts/order-items.js";
 
-  const page = document.querySelector('[data-checkout]');
-  if (page) {
-    const empty = page.querySelector('[data-checkout-empty]');
-    const content = page.querySelector('[data-checkout-content]');
-    const list = page.querySelector('[data-checkout-items]');
-    const subtotal = page.querySelector('[data-checkout-subtotal]');
-    const total = page.querySelector('[data-checkout-total]');
-    const form = page.querySelector('[data-checkout-form]');
-    const address = page.querySelector('[data-delivery-address]');
-    const addressInput = page.querySelector('#checkout-address');
-    const pickupNote = page.querySelector('[data-pickup-note]');
-    const controlsTemplate = document.querySelector('[data-checkout-controls]');
-    const message = page.querySelector('[data-checkout-message]');
-    const money = (value) => `${new Intl.NumberFormat('ru-RU').format(value)} ₽`;
-    const render = () => {
-      const currentFocus = document.activeElement instanceof HTMLElement && list?.contains(document.activeElement)
-        ? { id: document.activeElement.dataset.checkoutItemId, action: document.activeElement.dataset.checkoutAction } : null;
-      const items = readCart();
-      if (empty instanceof HTMLElement) empty.hidden = items.length > 0;
-      if (content instanceof HTMLElement) content.hidden = items.length === 0;
-      const amount = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-      if (subtotal) subtotal.textContent = money(amount);
-      if (total) total.textContent = money(amount);
-      if (!list) return;
-      list.replaceChildren();
-      items.forEach(item => {
-        const row = document.createElement('li'); row.className = 'flex items-start gap-3 py-4';
-        const picture = document.createElement('div'); picture.className = 'flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-background p-1';
-        if (item.image && item.image.startsWith('/')) { const img = document.createElement('img'); img.src = item.image; img.alt = ''; img.className = 'h-full w-full object-contain'; picture.append(img); }
-        const detail = document.createElement('div'); detail.className = 'min-w-0 flex-1';
-        const name = document.createElement('p'); name.className = 'text-base font-medium leading-tight'; name.textContent = item.name;
-        const unitPrice = document.createElement('p'); unitPrice.className = 'mt-2 text-sm text-text-muted'; unitPrice.textContent = `${money(item.price)} / ${item.unit || 'шт.'}`;
-        const line = document.createElement('p'); line.className = 'mt-2 text-base font-bold'; line.textContent = money(item.price * item.quantity);
-        detail.append(name, unitPrice, line);
-        if (controlsTemplate instanceof HTMLTemplateElement) {
-          const controls = controlsTemplate.content.cloneNode(true);
-          const group = controls.querySelector('[role="group"]');
-          const minus = controls.querySelector('[data-order-minus]');
-          const plus = controls.querySelector('[data-order-plus]');
-          const remove = controls.querySelector('[data-order-remove]');
-          const quantity = controls.querySelector('[data-order-quantity]');
-          if (group) group.setAttribute('aria-label', `Количество товара: ${item.name}`);
-          if (quantity) quantity.textContent = String(item.quantity);
-          [[minus, 'minus', 'Уменьшить количество'], [plus, 'plus', 'Увеличить количество'], [remove, 'remove', 'Удалить из заказа']].forEach(([button, action, label]) => {
-            if (!(button instanceof HTMLButtonElement)) return;
-            button.dataset.checkoutItemId = item.id; button.dataset.checkoutAction = action;
-            button.setAttribute('aria-label', `${label}: ${item.name}`);
-            button.addEventListener('click', () => changeCart(item, action === 'remove' ? 0 : action === 'minus' ? item.quantity - 1 : item.quantity + 1));
-          });
-          detail.append(controls);
+    const page = document.querySelector<HTMLElement>("[data-checkout]")!;
+    const form = page.querySelector<HTMLFormElement>("[data-checkout-form]")!;
+    const fields = form.querySelector<HTMLFieldSetElement>(
+        "[data-checkout-fields]",
+    )!;
+    const empty = page.querySelector<HTMLElement>("[data-cart-empty]")!;
+    const address = form.querySelector<HTMLElement>("[data-delivery-address]")!;
+    const addressInput =
+        form.querySelector<HTMLInputElement>("#checkout-address")!;
+    const pickupNote = form.querySelector<HTMLElement>("[data-pickup-note]")!;
+    const message = form.querySelector<HTMLElement>("[data-checkout-message]")!;
+    const submit = form.querySelector<HTMLButtonElement>(
+        "[data-checkout-submit]",
+    )!;
+    const submitLabel = submit.querySelector<HTMLElement>(
+        "[data-submit-label]",
+    )!;
+    const list = form.querySelector("[data-order-items]");
+    const subtotal = form.querySelector<HTMLElement>("[data-subtotal]")!;
+    const deliveryLabel = form.querySelector<HTMLElement>(
+        "[data-delivery-label]",
+    )!;
+    const shipping = form.querySelector<HTMLElement>("[data-shipping]")!;
+    const total = form.querySelector<HTMLElement>("[data-total]")!;
+
+    function updateDelivery() {
+        const isDelivery =
+            form.querySelector<HTMLInputElement>(
+                'input[name="delivery"]:checked',
+            )?.value === "delivery";
+        const option = isDelivery
+            ? deliveryOptions.delivery
+            : deliveryOptions.pickup;
+        const amount = cartSubtotal(readCart());
+        address.hidden = !isDelivery;
+        addressInput.required = isDelivery;
+        addressInput.disabled = !isDelivery;
+        pickupNote.hidden = isDelivery;
+        subtotal.textContent = formatPrice(amount);
+        deliveryLabel.textContent = option.label;
+        shipping.textContent = option.price
+            ? formatPrice(option.price)
+            : "Бесплатно";
+        total.textContent = formatPrice(amount + option.price);
+    }
+
+    function render() {
+        const items = readCart();
+        empty.hidden = items.length > 0;
+        form.hidden = items.length === 0;
+        renderOrderItems(list, items);
+        updateDelivery();
+    }
+
+    function setPending(pending: boolean) {
+        fields.disabled = pending;
+        submit.disabled = pending;
+        submit.setAttribute("aria-busy", String(pending));
+        submitLabel.textContent = pending
+            ? "Обрабатываем оплату…"
+            : "Оплатить заказ";
+    }
+
+    form.querySelectorAll('input[name="delivery"]').forEach((radio) =>
+        radio.addEventListener("change", updateDelivery),
+    );
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (submit.disabled) return;
+        const items = readCart();
+        if (!items.length) return render();
+        const details = Object.fromEntries(new FormData(form));
+        message.textContent = "Идёт демонстрационная оплата.";
+        setPending(true);
+        await new Promise((resolve) => setTimeout(resolve, 750));
+
+        if (JSON.stringify(items) !== JSON.stringify(readCart())) {
+            setPending(false);
+            message.textContent =
+                "Корзина изменилась. Проверьте сумму и повторите оплату.";
+            render();
+            if (form.hidden) empty.querySelector("h2")?.focus();
+            else submit.focus();
+            return;
         }
-        row.append(picture, detail); list.append(row);
-      });
-      if (currentFocus?.action) {
-        const target = [...list.querySelectorAll('[data-checkout-action]')].find(button => button.dataset.checkoutItemId === currentFocus.id && button.dataset.checkoutAction === currentFocus.action);
-        if (target instanceof HTMLElement) target.focus();
-        else if (!items.length) page.querySelector('[data-checkout-empty-title]')?.focus();
-        else page.querySelector('#order-summary-title')?.focus();
-      }
-    };
-    const updateDelivery = () => {
-      const chosen = page.querySelector('input[name="delivery"]:checked');
-      const isDelivery = chosen instanceof HTMLInputElement && chosen.value === 'delivery';
-      if (address instanceof HTMLElement) address.hidden = !isDelivery;
-      if (addressInput instanceof HTMLInputElement) { addressInput.required = isDelivery; addressInput.disabled = !isDelivery; }
-      if (pickupNote instanceof HTMLElement) pickupNote.hidden = isDelivery;
-    };
-    page.querySelectorAll('input[name="delivery"]').forEach(radio => radio.addEventListener('change', updateDelivery));
-    form?.addEventListener('submit', event => { event.preventDefault(); if (!readCart().length) { render(); return; } if (message) message.textContent = 'Это прототип: заказ не отправлен, оплата не выполнена.'; });
-    window.addEventListener('rizhik-cart-change', render);
-    window.addEventListener('storage', render);
-    updateDelivery();
+
+        try {
+            const order = completeDemoOrder(items, details);
+            location.assign(`/checkout/order-received/?order=${order.id}`);
+        } catch {
+            setPending(false);
+            message.textContent =
+                "Не удалось сохранить демонстрационный заказ. Попробуйте ещё раз.";
+            submit.focus();
+        }
+    });
+
+    window.addEventListener("rizhik-cart-change", render);
+    window.addEventListener("storage", render);
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            setPending(false);
+            message.textContent = "";
+        }
+        render();
+    });
     render();
-  }
 </script>

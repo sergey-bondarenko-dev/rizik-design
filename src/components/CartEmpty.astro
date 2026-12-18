@@ -1,0 +1,10 @@
+---
+import Button from './Button.astro';
+import EmptyStateMascot from './EmptyStateMascot.astro';
+const { drawer = false } = Astro.props;
+---
+<section data-cart-empty hidden class:list={['px-5 py-8 text-center', drawer ? 'min-h-0 flex-1 overflow-y-auto content-center' : 'mt-8 rounded-xl bg-surface sm:py-12']}>
+  <EmptyStateMascot />
+  <h2 tabindex="-1" class="mt-4 text-2xl font-bold">В корзине пока пусто</h2>
+  <Button href="/catalog/listovye-materialy/plity-osb/" class="mt-6">Перейти в каталог</Button>
+</section>
