@@ -1,0 +1,16 @@
+---
+import { Image } from 'astro:assets';
+const { image, size = 'menu', scale = 1 } = Astro.props;
+---
+{image && <span class:list={['block shrink-0 overflow-hidden', size === 'menu' ? 'size-8' : 'size-20 sm:size-24']}>
+  <Image
+    src={image}
+    alt=""
+    width={Math.ceil((size === 'menu' ? 64 : 192) * scale)}
+    format="webp"
+    quality={75}
+    loading={size === 'menu' ? 'eager' : 'lazy'}
+    style={scale !== 1 ? `transform: scale(${scale}); transform-origin: bottom right` : undefined}
+    class="size-full object-contain"
+  />
+</span>}

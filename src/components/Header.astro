@@ -1,8 +1,9 @@
 ---
-import { Search, ShoppingCart, UserRound, Menu, X, ChevronRight, Phone } from '@lucide/astro';
+import { Search, ShoppingCart, UserRound, Menu, X, ChevronRight, ArrowRight, Phone } from '@lucide/astro';
 import IconButton from './IconButton.astro';
 import HeaderSearch from './HeaderSearch.astro';
-import { categories, infoLinks } from '../data/navigation.js';
+import { categories, primaryLinks, categoryHref } from '../data/navigation.js';
+import CategoryThumbnail from './CategoryThumbnail.astro';
 import { getImage } from 'astro:assets';
 import osb from '../assets/products/osb-generated.png';
 import cement from '../assets/products/cement-generated.png';
@@ -32,27 +33,33 @@ const searchImages = Object.fromEntries(await Promise.all(
   </div>
 
   <div class="relative z-30 hidden bg-surface lg:block">
-    <nav aria-label="Основная навигация" class="hs-dropdown relative mx-auto flex max-w-7xl items-center gap-8 px-8 pt-2 pb-2 [--strategy:static] [--auto-close:outside]" data-desktop-menu>
+    <nav aria-label="Основная навигация" class="hs-dropdown relative mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-8 pt-2 pb-2 xl:gap-x-8 [--strategy:static] [--auto-close:outside]" data-desktop-menu>
       <button type="button" data-catalog-toggle aria-expanded="false" aria-controls="desktop-catalog" class="hs-dropdown-toggle inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-base font-bold text-primary-foreground hover:bg-primary-hover"><Menu size={20} aria-hidden="true" />Каталог</button>
     <div id="desktop-catalog" data-desktop-catalog class="hs-dropdown-menu absolute inset-x-8 top-full -mt-2 hidden bg-surface opacity-0 shadow-lg hs-dropdown-open:mt-0 hs-dropdown-open:opacity-100 motion-safe:transition-[opacity,margin] motion-safe:duration-150 motion-safe:ease-in-out">
       <div class="mx-auto grid max-h-[min(70vh,38rem)] max-w-7xl grid-cols-[19rem_1fr] overflow-y-auto px-8 py-5">
-        <div class="border-r border-border pr-5" role="tablist" data-hs-tabs aria-label="Категории каталога" aria-orientation="vertical">
-          {categories.map((category, index) => <button type="button" id={`desktop-category-tab-${index}`} role="tab" data-hs-tab={`#desktop-category-${index}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1} aria-controls={`desktop-category-${index}`} class:list={['flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-base hover:bg-background aria-selected:bg-background aria-selected:font-bold aria-selected:text-primary', index === 0 && 'active']}>{category.title}<ChevronRight size={17} aria-hidden="true" /></button>)}
+        <div class="border-r border-border pr-5">
+          <a href="/catalog/" class="mb-2 flex min-h-11 items-center justify-between gap-3 border-b border-border px-3 pb-2 text-base font-bold text-primary hover:underline underline-offset-4">Весь каталог <ArrowRight size={18} aria-hidden="true" /></a>
+          <div data-category-navigation role="navigation" aria-label="Категории каталога">
+            {categories.map((category, index) => <a href={categoryHref(category.title)} id={`desktop-category-tab-${index}`} data-category-link data-active={index === 0 ? 'true' : 'false'} aria-controls={`desktop-category-${index}`} class="grid min-h-11 w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-3 text-left text-base hover:bg-background data-[active=true]:bg-background data-[active=true]:font-bold data-[active=true]:text-primary">
+              <span class="flex size-8 items-center justify-center"><CategoryThumbnail image={category.image} scale={category.imageScale} /></span>
+              <span class="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{category.title}</span><ChevronRight size={17} aria-hidden="true" />
+            </a>)}
+          </div>
         </div>
         <div class="px-8 py-2">
-          {categories.map((category, index) => <section id={`desktop-category-${index}`} role="tabpanel" aria-labelledby={`desktop-category-tab-${index}`} class:list={[index !== 0 && 'hidden']}>
-            <h2 class="text-xl font-bold">{category.title}</h2>
+          {categories.map((category, index) => <section id={`desktop-category-${index}`} aria-labelledby={`desktop-category-tab-${index}`} class:list={[index !== 0 && 'hidden']}>
+            <h2 class="text-xl font-bold"><a href={categoryHref(category.title)} class="hover:text-primary hover:underline underline-offset-4">{category.title}</a></h2>
             <div data-category-content={index}>
-            <a href="/catalog/listovye-materialy/plity-osb/" class="mt-3 inline-block font-bold text-primary underline underline-offset-4">Смотреть товары</a>
-            <p class="mt-2 text-sm text-text-muted">{category.groups.length ? 'Подкатегории приведены для примера' : 'Подкатегории уточняются'}</p>
-            <div class="mt-6 grid gap-8 xl:grid-cols-2">{category.groups.map(group => <section><h3 class="font-bold">{group.title}</h3><ul class="mt-3 space-y-3">{group.items.map(item => <li><a href="/catalog/listovye-materialy/plity-osb/" class="text-base text-text underline underline-offset-4 hover:text-primary">{item}</a></li>)}</ul></section>)}</div>
+            {!category.groups.some(group => group.items.length > 0) && <a href={categoryHref(category.title)} class="mt-3 inline-block font-bold text-primary underline underline-offset-4">Смотреть товары</a>}
+            <p class="mt-2 text-sm text-text-muted">{category.groups.some(group => group.items.length > 0) ? 'Подкатегории приведены для примера' : 'Подкатегории уточняются'}</p>
+            <div class="mt-6 grid gap-8 xl:grid-cols-2">{category.groups.map(group => <section><h3 class="font-bold">{group.title}</h3><ul class="mt-3 space-y-3">{group.items.map(item => <li><a href={categoryHref(item)} class="text-base text-text underline underline-offset-4 hover:text-primary">{item}</a></li>)}</ul></section>)}</div>
             </div>
           </section>)}
         </div>
       </div>
     </div>
       <div data-desktop-info class="contents"><div data-info-links class="contents">
-        {infoLinks.map(link => <a href={link.href} class="text-base font-bold text-text hover:text-primary max-lg:font-medium max-lg:underline max-lg:underline-offset-4">{link.title}</a>)}
+        {primaryLinks.map(link => <a href={link.href} class="text-base font-bold text-text hover:text-primary max-lg:font-medium max-lg:underline max-lg:underline-offset-4">{link.title}</a>)}
       </div></div>
     </nav>
   </div>
@@ -61,9 +68,18 @@ const searchImages = Object.fromEntries(await Promise.all(
     <div class="mx-auto flex h-full max-w-xl flex-col">
       <div class="flex items-center justify-between px-3 py-1"><h2 id="mobile-menu-title" class="text-xl font-bold">Меню</h2><IconButton autofocus data-mobile-menu-close data-hs-overlay="#mobile-menu" label="Закрыть меню" title="Закрыть меню"><X size={22} aria-hidden="true" /></IconButton></div>
       <div class="overflow-y-auto px-3 pb-6">
-        <h3 class="mt-4 text-lg font-bold">Каталог</h3>
-        <div class="mt-2 divide-y divide-border">{categories.map((category, index) => <details class="group"><summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-medium">{category.title}<ChevronRight class="shrink-0 motion-safe:transition-transform group-open:rotate-90" size={18} aria-hidden="true" /></summary><div data-mobile-category={index} class="pb-4 pl-3"></div></details>)}</div>
-        <nav data-mobile-info aria-label="Информация о магазине" class="mt-6 flex flex-col items-start gap-4"></nav>
+        <div class="mt-4 flex items-center justify-between gap-3">
+          <h3 class="text-lg font-bold">Каталог</h3>
+          <a href="/catalog/" class="inline-flex min-h-11 items-center gap-1 font-bold text-primary hover:underline underline-offset-4">Весь каталог <ArrowRight size={17} aria-hidden="true" /></a>
+        </div>
+        <div class="mt-2 divide-y divide-border">{categories.map((category, index) => <details class="group"><summary class="grid min-h-12 cursor-pointer list-none grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-2 py-1 font-medium">
+          <a href={categoryHref(category.title)} class="grid min-h-11 min-w-0 grid-cols-[2rem_minmax(0,1fr)] items-center gap-2 py-2 hover:text-primary">
+            <span class="flex size-8 items-center justify-center"><CategoryThumbnail image={category.image} scale={category.imageScale} /></span>
+            <span class="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{category.title}</span>
+          </a>
+          <span class="flex size-11 items-center justify-end"><ChevronRight class="shrink-0 motion-safe:transition-transform group-open:rotate-90" size={18} aria-hidden="true" /></span>
+        </summary><div data-mobile-category={index} class="pb-4 pl-3"></div></details>)}</div>
+        <nav data-mobile-info aria-label="Быстрые ссылки" class="mt-6 flex flex-col items-start gap-4"></nav>
         <a href="tel:+79001234567" class="mt-8 inline-block font-bold hover:text-primary">+7 (900) 123-45-67</a><p class="mt-1 text-sm text-text-muted">Пример номера телефона</p>
         <a href="/my-account/" class="mt-5 flex min-h-11 items-center gap-3 font-bold hover:text-primary"><UserRound size={20} aria-hidden="true" />Личный кабинет</a>
       </div>
@@ -81,25 +97,59 @@ const searchImages = Object.fromEntries(await Promise.all(
 
 <script>
   import HSDropdown from 'preline/plugins/dropdown-non-auto';
-  import HSTabs from 'preline/plugins/tabs-non-auto';
   import HSOverlay from 'preline/plugins/overlay-non-auto';
   const header = document.querySelector('[data-header]');
   if (header) {
     const catalogToggle = header.querySelector('[data-catalog-toggle]');
     const catalog = header.querySelector('[data-desktop-catalog]');
-    HSDropdown.autoInit(); HSTabs.autoInit(); HSOverlay.autoInit();
+    HSDropdown.autoInit(); HSOverlay.autoInit();
     const mobileSearch = header.querySelector('[data-mobile-search]');
     mobileSearch?.addEventListener('click', event => {
       if (event.target === mobileSearch) HSOverlay.close('#mobile-search');
     });
-    catalog?.querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach(tab => {
-      tab.addEventListener('focus', () => HSTabs.open(tab));
-      tab.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'mouse') HSTabs.open(tab);
+    const categoryLinks = [...(catalog?.querySelectorAll<HTMLAnchorElement>('[data-category-link]') ?? [])];
+    const categoryPanels = categoryLinks.map(link => document.getElementById(link.getAttribute('aria-controls')!));
+    const showCategory = (index: number) => {
+      categoryLinks.forEach((link, position) => {
+        link.dataset.active = String(position === index);
+        categoryPanels[position]?.classList.toggle('hidden', position !== index);
       });
+    };
+    categoryLinks.forEach((link, index) => {
+      link.addEventListener('focus', () => showCategory(index));
+      link.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') showCategory(index);
+      });
+      link.addEventListener('keydown', event => {
+        const destinations = {
+          ArrowUp: (index - 1 + categoryLinks.length) % categoryLinks.length,
+          ArrowDown: (index + 1) % categoryLinks.length,
+          Home: 0,
+          End: categoryLinks.length - 1,
+        };
+        if (event.key in destinations) {
+          event.preventDefault();
+          event.stopPropagation();
+          categoryLinks[destinations[event.key as keyof typeof destinations]]?.focus();
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          event.stopPropagation();
+          categoryPanels[index]?.querySelector<HTMLElement>('a')?.focus();
+        }
+      });
+    });
+    catalog?.addEventListener('keydown', event => {
+      if (event instanceof KeyboardEvent && event.key === 'Enter' && event.target instanceof Element && event.target.closest('a')) {
+        event.stopPropagation();
+      }
     });
     const desktopMenu = header.querySelector('[data-desktop-menu]');
     const closeCatalog = () => { const instance = desktopMenu && HSDropdown.getInstance(desktopMenu, true); instance?.element?.close(); };
+    document.addEventListener('click', event => {
+      if (!desktopMenu?.classList.contains('open') || !(event.target instanceof Node)) return;
+      if (catalogToggle?.contains(event.target) || catalog?.contains(event.target)) return;
+      closeCatalog();
+    }, { capture: true });
     desktopMenu?.addEventListener('focusout', event => {
       const { relatedTarget } = event;
       if (relatedTarget instanceof Node && relatedTarget !== catalogToggle && !catalog?.contains(relatedTarget)) closeCatalog();
@@ -111,9 +161,9 @@ const searchImages = Object.fromEntries(await Promise.all(
       desktop: content.parentElement,
       mobile: menuDialog?.querySelector(`[data-mobile-category="${content.getAttribute('data-category-content')}"]`),
     }));
-    const infoLinks = header.querySelector('[data-info-links]');
-    const desktopInfo = header.querySelector('[data-desktop-info]');
-    const mobileInfo = menuDialog?.querySelector('[data-mobile-info]');
+    const primaryLinks = header.querySelector('[data-info-links]');
+    const desktopPrimary = header.querySelector('[data-desktop-info]');
+    const mobilePrimary = menuDialog?.querySelector('[data-mobile-info]');
     const placeNavigation = () => {
       if (!desktopMedia.matches) closeCatalog();
       if (desktopMedia.matches && menuDialog?.classList.contains('open')) {
@@ -123,7 +173,7 @@ const searchImages = Object.fromEntries(await Promise.all(
       categoryContent.forEach(({ content, desktop, mobile }) => {
         (desktopMedia.matches ? desktop : mobile)?.append(content);
       });
-      if (infoLinks) (desktopMedia.matches ? desktopInfo : mobileInfo)?.append(infoLinks);
+      if (primaryLinks) (desktopMedia.matches ? desktopPrimary : mobilePrimary)?.append(primaryLinks);
     };
     desktopMedia.addEventListener('change', placeNavigation);
     placeNavigation();

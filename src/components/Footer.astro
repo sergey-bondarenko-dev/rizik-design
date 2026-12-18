@@ -1,5 +1,5 @@
 ---
-import { categories, infoLinks } from '../data/navigation.js';
+import { categories, infoLinks, categoryHref } from '../data/navigation.js';
 ---
 <footer class="bg-surface text-text" data-footer>
   <div class="mx-auto max-w-7xl px-3 py-10 sm:px-5 sm:py-12 lg:px-8">
@@ -11,9 +11,9 @@ import { categories, infoLinks } from '../data/navigation.js';
         <p class="mt-1 text-sm text-text-muted">Пример номера телефона</p>
       </div>
       <nav aria-label="Категории товаров в подвале">
-        <h2 class="text-lg font-bold">Каталог</h2>
+        <h2 class="text-lg font-bold"><a href="/catalog/" class="hover:text-primary hover:underline underline-offset-4">Каталог</a></h2>
         <ul class="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-          {categories.map(category => <li><a href="/catalog/listovye-materialy/plity-osb/" class="hover:text-primary hover:underline underline-offset-4">{category.title}</a></li>)}
+          {categories.map(category => <li><a href={categoryHref(category.title)} class="hover:text-primary hover:underline underline-offset-4">{category.title}</a></li>)}
         </ul>
       </nav>
       <nav aria-label="Информация о магазине в подвале">
