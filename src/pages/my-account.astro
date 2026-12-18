@@ -1,0 +1,191 @@
+﻿---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Button from '../components/Button.astro';
+import TextField from '../components/TextField.astro';
+import { UserRound, Package, MapPin, LockKeyhole, LogOut, ChevronRight, ChevronLeft } from '@lucide/astro';
+
+const sections = [
+  { id: 'orders', title: 'Мои заказы', detail: 'История и статусы заказов', icon: Package },
+  { id: 'profile', title: 'Личные данные', detail: 'Имя, телефон, электронная почта', icon: UserRound },
+  { id: 'addresses', title: 'Адреса', detail: 'Данные для доставки', icon: MapPin },
+  { id: 'security', title: 'Безопасность', detail: 'Изменение пароля', icon: LockKeyhole },
+];
+---
+<Layout title="Личный кабинет — Рыжик">
+  <Header />
+  <main data-account-page class="mx-auto min-h-[50vh] max-w-7xl px-3 pb-16 pt-6 sm:px-5 lg:px-8 lg:pt-8">
+    <Breadcrumbs items={[{ text: 'Главная', href: '/' }, { text: 'Личный кабинет' }]} />
+    <h1 class="mt-6 text-3xl font-bold sm:text-4xl">Личный кабинет</h1>
+    <div data-account-guest hidden class="mt-6 max-w-2xl rounded-xl bg-surface p-5 sm:p-8">
+      <h2 class="text-xl font-bold">Войдите в личный кабинет</h2>
+      <p class="mt-2 text-text-muted">Здесь можно отслеживать заказы и редактировать данные для покупок.</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <Button data-account-open="login">Войти</Button>
+        <Button data-account-open="register" variant="secondary">Зарегистрироваться</Button>
+      </div>
+    </div>
+
+    <div data-account-signed hidden class="mt-6 max-w-3xl">
+      <p class="mb-4 text-sm text-text-muted">Демонстрационный личный кабинет</p>
+      <div data-account-panel="home" class="rounded-xl bg-surface p-4 sm:p-6">
+        <div class="flex items-center gap-3 border-b border-border pb-5">
+          <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-background"><UserRound size={26} aria-hidden="true" /></span>
+          <div class="min-w-0">
+            <h2 tabindex="-1" class="text-xl font-bold [overflow-wrap:anywhere]" data-profile-name>Иван Иванов</h2>
+            <p data-profile-email class="text-text-muted [overflow-wrap:anywhere]"></p>
+          </div>
+        </div>
+        <nav class="mt-2" aria-label="Разделы личного кабинета">
+          {sections.map(({ id, title, detail, icon: Icon }) => (
+            <a href={`#${id}`} class="flex min-h-16 items-center gap-3 rounded-lg px-2 py-3 hover:bg-background">
+              <Icon size={22} aria-hidden="true" class="shrink-0 text-text-muted" />
+              <span class="min-w-0 flex-1"><strong class="block text-base sm:text-lg">{title}</strong><span class="block text-sm text-text-muted sm:text-base">{detail}</span></span>
+              <ChevronRight size={20} aria-hidden="true" class="shrink-0 text-text-muted" />
+            </a>
+          ))}
+          <button data-sign-out type="button" class="flex min-h-14 w-full items-center gap-3 rounded-lg px-2 py-3 text-left font-semibold hover:bg-background">
+            <LogOut size={22} aria-hidden="true" class="shrink-0 text-text-muted" /> Выйти
+          </button>
+        </nav>
+      </div>
+
+      {sections.map(({ id, title }) => (
+        <section data-account-panel={id} hidden class="rounded-xl bg-surface p-4 sm:p-6">
+          <a href="#" class="inline-flex min-h-11 items-center gap-1 text-base text-text-muted hover:text-primary"><ChevronLeft size={18} aria-hidden="true" /> Личный кабинет</a>
+          <h2 tabindex="-1" class="mt-2 text-2xl font-bold">{title}</h2>
+
+          {id === 'orders' && <>
+            <ul data-account-orders class="mt-4 divide-y divide-border"></ul>
+            <template data-order-row>
+              <li class="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div class="min-w-0">
+                  <p data-order-number class="font-bold"></p>
+                  <p data-order-date class="text-sm text-text-muted"></p>
+                  <p class="mt-1 text-sm font-medium text-success">Оплачен (демо)</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3"><strong data-order-price></strong><Button data-view-order href="/checkout/order-received/" variant="secondary">Посмотреть</Button></div>
+              </li>
+            </template>
+            <div data-orders-empty class="mt-4 rounded-lg bg-background p-4">
+              <p>У вас пока нет заказов.</p>
+              <Button href="/catalog/listovye-materialy/plity-osb/" class="mt-4">Перейти в каталог</Button>
+            </div>
+          </>}
+
+          {id === 'profile' && <form method="post" data-account-form="profile" class="mt-5 max-w-lg space-y-4">
+            <TextField id="profile-name" name="name" label="Имя и фамилия" required />
+            <TextField id="profile-phone" name="phone" label="Телефон" type="tel" />
+            <TextField id="profile-email" name="email" label="Электронная почта" type="email" required />
+            <Button type="submit" loadingIndicator>Сохранить изменения</Button>
+            <p role="status" data-account-status class="text-sm text-text-muted empty:hidden"></p>
+          </form>}
+
+          {id === 'addresses' && <form method="post" data-account-form="addresses" class="mt-5 max-w-lg space-y-4">
+            <p class="text-text-muted">Сохраните адрес для следующих заказов.</p>
+            <TextField id="profile-address" name="address" label="Адрес доставки" placeholder="Город, улица, дом, квартира" />
+            <Button type="submit" loadingIndicator>Сохранить адрес</Button>
+            <p role="status" data-account-status class="text-sm text-text-muted empty:hidden"></p>
+          </form>}
+
+          {id === 'security' && <form method="post" data-account-form="security" class="mt-5 max-w-lg space-y-4">
+            <TextField id="current-password" name="current" label="Текущий пароль" type="password" required />
+            <TextField id="new-password" name="password" label="Новый пароль" type="password" hint="Не менее 8 символов" required />
+            <TextField id="confirm-password" name="confirmation" label="Повторите новый пароль" type="password" required />
+            <Button type="submit" loadingIndicator>Изменить пароль</Button>
+            <p role="status" data-account-status class="text-sm text-text-muted empty:hidden"></p>
+          </form>}
+        </section>
+      ))}
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  import { readAccount, saveAccount, signOutDemo, readAccountOrders } from '../scripts/demo-account.js';
+  import { formatPrice } from '../scripts/cart.js';
+
+  const page = document.querySelector<HTMLElement>('[data-account-page]')!;
+  const guest = page.querySelector<HTMLElement>('[data-account-guest]')!;
+  const signed = page.querySelector<HTMLElement>('[data-account-signed]')!;
+  const panels = [...page.querySelectorAll<HTMLElement>('[data-account-panel]')];
+  const orders = page.querySelector<HTMLElement>('[data-account-orders]')!;
+  const orderTemplate = page.querySelector<HTMLTemplateElement>('[data-order-row]')!;
+  const emptyOrders = page.querySelector<HTMLElement>('[data-orders-empty]')!;
+  const password = page.querySelector<HTMLInputElement>('#new-password')!;
+  const confirmation = page.querySelector<HTMLInputElement>('#confirm-password')!;
+  password.minLength = 8;
+  password.autocomplete = confirmation.autocomplete = 'new-password';
+  page.querySelector<HTMLInputElement>('#current-password')!.autocomplete = 'current-password';
+  const validatePasswords = () => confirmation.setCustomValidity(confirmation.value && confirmation.value !== password.value ? 'Пароли не совпадают' : '');
+  password.addEventListener('input', validatePasswords);
+  confirmation.addEventListener('input', validatePasswords);
+
+  function render(focus = false) {
+    const account = readAccount();
+    guest.hidden = !!account;
+    signed.hidden = !account;
+    if (!account) return;
+    page.querySelector('[data-profile-name]')!.textContent = account.name;
+    page.querySelector('[data-profile-email]')!.textContent = account.email;
+    for (const name of ['name', 'phone', 'email', 'address']) {
+      const field = page.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+      field.value = account[name] || '';
+    }
+    const section = location.hash.slice(1);
+    const selected = panels.find(panel => panel.dataset.accountPanel === section) || panels[0];
+    panels.forEach(panel => { panel.hidden = panel !== selected; });
+    if (focus) selected.querySelector<HTMLElement>('h2')?.focus();
+
+    const entries = readAccountOrders();
+    emptyOrders.hidden = entries.length > 0;
+    orders.replaceChildren();
+    for (const order of entries) {
+      const row = orderTemplate.content.cloneNode(true) as DocumentFragment;
+      row.querySelector('[data-order-number]')!.textContent = `Заказ № ${order.id}`;
+      row.querySelector('[data-order-date]')!.textContent = new Date(order.date).toLocaleDateString('ru-RU');
+      row.querySelector('[data-order-price]')!.textContent = formatPrice(order.subtotal + order.shipping);
+      row.querySelector<HTMLAnchorElement>('[data-view-order]')!.href = `/checkout/order-received/?order=${order.id}`;
+      orders.append(row);
+    }
+  }
+
+  page.querySelector('[data-sign-out]')?.addEventListener('click', () => {
+    signOutDemo();
+    location.hash = '';
+    render();
+    guest.querySelector<HTMLElement>('button')?.focus();
+  });
+  window.addEventListener('hashchange', () => render(true));
+  window.addEventListener('pageshow', () => render());
+  page.querySelectorAll<HTMLFormElement>('[data-account-form]').forEach(form => form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const account = readAccount();
+    if (!account) return render();
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const status = form.querySelector<HTMLElement>('[data-account-status]')!;
+    if (button.disabled) return;
+    const values = Object.fromEntries(new FormData(form));
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    status.textContent = 'Сохраняем…';
+    await new Promise(resolve => setTimeout(resolve, 450));
+    button.disabled = false;
+    button.removeAttribute('aria-busy');
+    if (readAccount()?.id !== account.id) return;
+    try {
+      if (form.dataset.accountForm === 'security') {
+        form.reset();
+        status.textContent = 'Пароль изменён в демо-режиме.';
+      } else {
+        saveAccount({ ...readAccount(), ...values });
+        render();
+        status.textContent = 'Изменения сохранены.';
+      }
+    } catch { status.textContent = 'Не удалось сохранить данные.'; }
+  }));
+  render();
+</script>

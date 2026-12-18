@@ -20,10 +20,14 @@ import { categories, infoLinks } from '../data/navigation.js';
         <h2 class="text-lg font-bold">Покупателям</h2>
         <ul class="mt-4 space-y-3">
           {infoLinks.map(link => <li><a href={link.href} class="hover:text-primary hover:underline underline-offset-4">{link.title}</a></li>)}
+          <li><a href="/my-account/" class="hover:text-primary hover:underline underline-offset-4">Личный кабинет</a></li>
         </ul>
       </nav>
     </div>
-    <div class="mt-10 border-t border-border pt-5 text-sm text-text-muted">© {new Date().getFullYear()} Рыжик</div>
+    <div class="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-border pt-5 text-sm text-text-muted">
+      <span>© {new Date().getFullYear()} Рыжик</span>
+      <a href="/privacy-policy/" class="underline underline-offset-4 hover:text-primary">Политика конфиденциальности</a>
+    </div>
   </div>
 </footer>
 

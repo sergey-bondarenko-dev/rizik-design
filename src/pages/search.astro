@@ -53,10 +53,12 @@ const images = { osb, cement, screws, drill };
 
 <script>
   import { searchProducts, matchesSearch } from '../data/search.js';
+  import { rememberSearch } from '../scripts/search-history.js';
 
   const page = document.querySelector('[data-search-page]');
   if (page) {
     const query = new URLSearchParams(location.search).get('q')?.trim() || '';
+    rememberSearch(query);
     const input = page.querySelector('#search-page-query');
     const summary = page.querySelector('[data-search-summary]');
     const empty = page.querySelector('[data-search-empty]');

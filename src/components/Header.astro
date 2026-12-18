@@ -22,7 +22,7 @@ const searchImages = Object.fromEntries(await Promise.all(
       <a href="tel:+79001234567" class="hidden items-center gap-2 whitespace-nowrap text-base font-bold text-text hover:text-primary lg:flex"><Phone size={20} aria-hidden="true" />+7 (900) 123-45-67 <span class="sr-only">— пример</span></a>
       <div class="ml-auto flex items-center gap-1 lg:ml-0 lg:gap-2">
         <span class="lg:hidden"><IconButton data-mobile-search-open data-hs-overlay="#mobile-search" aria-haspopup="dialog" aria-controls="mobile-search" aria-expanded="false" label="Открыть поиск" title="Открыть поиск"><Search size={22} aria-hidden="true" /></IconButton></span>
-        <span class="hidden lg:block"><IconButton label="Личный кабинет" title="Личный кабинет"><UserRound size={22} aria-hidden="true" /></IconButton></span>
+        <a href="/my-account/" data-account-open="login" class="hidden min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-background lg:inline-flex" aria-label="Личный кабинет" title="Личный кабинет"><UserRound size={22} aria-hidden="true" /></a>
         <IconButton data-cart-open aria-haspopup="dialog" aria-controls="cart-drawer" label="Корзина" title="Корзина">
           <ShoppingCart size={22} aria-hidden="true" />
           <span data-cart-badge hidden aria-hidden="true" class="absolute right-0 top-0 min-h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold leading-none text-primary-foreground [&:not([hidden])]:flex"></span>
@@ -65,7 +65,7 @@ const searchImages = Object.fromEntries(await Promise.all(
         <div class="mt-2 divide-y divide-border">{categories.map((category, index) => <details class="group"><summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 font-medium">{category.title}<ChevronRight class="shrink-0 motion-safe:transition-transform group-open:rotate-90" size={18} aria-hidden="true" /></summary><div data-mobile-category={index} class="pb-4 pl-3"></div></details>)}</div>
         <nav data-mobile-info aria-label="Информация о магазине" class="mt-6 flex flex-col items-start gap-4"></nav>
         <a href="tel:+79001234567" class="mt-8 inline-block font-bold hover:text-primary">+7 (900) 123-45-67</a><p class="mt-1 text-sm text-text-muted">Пример номера телефона</p>
-        <p class="mt-5 text-sm text-text-muted">Личный кабинет появится позднее.</p>
+        <a href="/my-account/" class="mt-5 flex min-h-11 items-center gap-3 font-bold hover:text-primary"><UserRound size={20} aria-hidden="true" />Личный кабинет</a>
       </div>
     </div>
   </div>

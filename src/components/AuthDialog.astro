@@ -1,0 +1,141 @@
+﻿---
+import { X } from '@lucide/astro';
+import IconButton from './IconButton.astro';
+import Button from './Button.astro';
+import TextField from './TextField.astro';
+import ChoiceField from './ChoiceField.astro';
+---
+<dialog id="auth-dialog" data-auth-dialog class="auth-dialog fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl bg-surface p-0 text-text shadow-xl" aria-labelledby="auth-title">
+  <div class="p-5 sm:p-6">
+    <div class="flex items-center justify-between gap-3">
+      <h2 id="auth-title" class="text-2xl font-bold" data-auth-title>Вход в личный кабинет</h2>
+      <IconButton data-auth-close label="Закрыть окно"><X size={22} aria-hidden="true" /></IconButton>
+    </div>
+    <p class="mt-2 text-sm text-text-muted">Демо-режим. Используйте вымышленные данные и пароль.</p>
+
+    <form method="post" data-auth-form="login" class="mt-5 space-y-4">
+      <TextField id="auth-login" name="login" label="Имя пользователя или электронная почта" required />
+      <TextField id="auth-password" name="password" label="Пароль" type="password" required />
+      <ChoiceField id="auth-remember" name="remember" label="Запомнить меня" />
+      <Button type="submit" class="w-full" loadingIndicator>Войти</Button>
+      <button type="button" class="text-primary underline underline-offset-4" data-auth-mode="reset">Забыли пароль?</button>
+      <div class="border-t border-border pt-4 text-center">
+        <p>Ещё нет аккаунта?</p>
+        <Button data-auth-mode="register" variant="secondary" class="mt-3 w-full">Зарегистрироваться</Button>
+      </div>
+    </form>
+
+    <form method="post" data-auth-form="register" hidden class="mt-5 space-y-4">
+      <TextField id="register-email" name="email" label="Электронная почта" type="email" required />
+      <TextField id="register-password" name="password" label="Пароль" type="password" hint="Не менее 8 символов" required />
+      <div class="flex items-start gap-3">
+        <input id="register-consent" required type="checkbox" class="mt-1 size-5 shrink-0 accent-primary" />
+        <label for="register-consent" class="text-base">Даю <a href="/personal-data-consent/" target="_blank" rel="noopener" class="text-primary underline underline-offset-4">согласие на обработку персональных данных</a> для создания и ведения личного кабинета.</label>
+      </div>
+      <p class="text-sm text-text-muted">Подробнее об обработке в <a href="/privacy-policy/" target="_blank" rel="noopener" class="underline underline-offset-4">политике конфиденциальности</a>.</p>
+      <Button type="submit" class="w-full" loadingIndicator>Зарегистрироваться</Button>
+      <Button data-auth-mode="login" variant="secondary" class="w-full">Уже есть аккаунт</Button>
+    </form>
+
+    <form method="post" data-auth-form="reset" hidden class="mt-5 space-y-4">
+      <p class="text-text-muted">Введите имя пользователя или адрес электронной почты, указанный при регистрации.</p>
+      <TextField id="reset-login" name="login" label="Имя пользователя или электронная почта" required />
+      <Button type="submit" class="w-full" loadingIndicator>Сбросить пароль</Button>
+      <Button data-auth-mode="login" variant="secondary" class="w-full">Вернуться ко входу</Button>
+    </form>
+    <p role="status" data-auth-status class="mt-3 text-sm text-text-muted empty:hidden"></p>
+  </div>
+</dialog>
+
+<style>
+  html:has(.auth-dialog[open]) { overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .auth-dialog {
+      opacity: 0;
+      scale: .97;
+      transition: opacity 200ms, scale 200ms, display 200ms allow-discrete, overlay 200ms allow-discrete;
+    }
+    .auth-dialog[open] { opacity: 1; scale: 1; }
+    @starting-style { .auth-dialog[open] { opacity: 0; scale: .97; } }
+  }
+</style>
+
+<script>
+  import { readAccount, signInDemo } from '../scripts/demo-account.js';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-auth-dialog]')!;
+  const title = dialog.querySelector<HTMLElement>('[data-auth-title]')!;
+  const status = dialog.querySelector<HTMLElement>('[data-auth-status]')!;
+  const forms = [...dialog.querySelectorAll<HTMLFormElement>('[data-auth-form]')];
+  let opener: HTMLElement | null = null;
+  let operation = 0;
+  const titles = { login: 'Вход в личный кабинет', register: 'Регистрация', reset: 'Восстановление пароля' };
+  const password = dialog.querySelector<HTMLInputElement>('#register-password')!;
+  password.minLength = 8;
+  dialog.querySelectorAll<HTMLInputElement>('input[type="password"]').forEach(input => {
+    input.autocomplete = input.id === 'register-password' ? 'new-password' : 'current-password';
+  });
+
+  function showMode(mode: keyof typeof titles) {
+    operation++;
+    forms.forEach(form => {
+      form.hidden = form.dataset.authForm !== mode;
+      form.querySelectorAll<HTMLButtonElement>('button').forEach(button => { button.disabled = false; button.removeAttribute('aria-busy'); });
+    });
+    title.textContent = titles[mode];
+    status.textContent = '';
+    if (dialog.open) forms.find(form => !form.hidden)?.querySelector('input')?.focus();
+  }
+
+  function open(mode: keyof typeof titles, trigger: HTMLElement) {
+    opener = trigger;
+    showMode(mode);
+    dialog.showModal();
+    forms.find(form => !form.hidden)?.querySelector('input')?.focus();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-account-open]').forEach(trigger => {
+    trigger.addEventListener('click', event => {
+      if (readAccount() && trigger.dataset.accountOpen !== 'register') return;
+      event.preventDefault();
+      open(trigger.dataset.accountOpen === 'register' ? 'register' : 'login', trigger);
+    });
+  });
+  dialog.querySelectorAll<HTMLElement>('[data-auth-mode]').forEach(button => {
+    button.addEventListener('click', () => showMode(button.dataset.authMode as keyof typeof titles));
+  });
+  dialog.querySelector('[data-auth-close]')?.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => {
+    operation++;
+    forms.forEach(form => form.reset());
+    opener?.focus();
+  });
+
+  forms.forEach(form => form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    if (button.disabled) return;
+    const data = new FormData(form);
+    const mode = form.dataset.authForm;
+    const current = ++operation;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    status.textContent = 'Обрабатываем запрос…';
+    await new Promise(resolve => setTimeout(resolve, 650));
+    if (current !== operation || !dialog.open) return;
+    button.disabled = false;
+    button.removeAttribute('aria-busy');
+    if (mode === 'reset') {
+      status.textContent = 'Запрос на восстановление обработан в демо-режиме. Письмо не отправлено.';
+      return;
+    }
+    try {
+      signInDemo(String(data.get(mode === 'register' ? 'email' : 'login')), data.has('remember'));
+      dialog.close();
+      location.assign('/my-account/');
+    } catch {
+      status.textContent = 'Не удалось сохранить демо-сессию. Попробуйте ещё раз.';
+    }
+  }));
+</script>

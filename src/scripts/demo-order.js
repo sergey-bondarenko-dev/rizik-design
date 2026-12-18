@@ -1,4 +1,5 @@
-﻿import { cartSubtotal, clearCart } from './cart.js';
+import { cartSubtotal, clearCart } from './cart.js';
+import { rememberAccountOrder, readAccountOrder } from './demo-account.js';
 
 const orderKey = 'rizhik-demo-order';
 export const deliveryOptions = {
@@ -17,6 +18,7 @@ export function completeDemoOrder(items, { delivery, name, phone, email, address
     delivery, name, phone, email, address, note,
   };
   sessionStorage.setItem(orderKey, JSON.stringify(order));
+  rememberAccountOrder(order);
   clearCart();
   return order;
 }
@@ -24,7 +26,7 @@ export function completeDemoOrder(items, { delivery, name, phone, email, address
 export function readDemoOrder(id) {
   try {
     const order = JSON.parse(sessionStorage.getItem(orderKey) || 'null');
-    return order?.id === id && Array.isArray(order.items) ? order : null;
+    return order?.id === id && Array.isArray(order.items) ? order : readAccountOrder(id);
   } catch {
     return null;
   }

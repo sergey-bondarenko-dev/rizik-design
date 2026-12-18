@@ -28,14 +28,14 @@ for (const [label, viewport] of [['desktop', { width: 1440, height: 1000 }], ['m
   await page.locator('[data-cart-close]').click();
   if (label === 'desktop') {
     await page.locator('#header-search').fill('осб');
-    await page.locator('#header-search-suggestions a').first().waitFor();
-    await page.locator('#header-search-suggestions img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+    await page.locator('#header-search-suggestions [data-search-option]:visible').first().waitFor();
+    await page.locator('#header-search-suggestions [data-search-option]:visible img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
     await shot(page, 'search-suggestions-desktop');
   } else {
     await page.locator('[data-mobile-search-open]').click();
     await page.locator('#mobile-search-input').fill('осб');
-    await page.locator('#mobile-search-suggestions a').first().waitFor();
-    await page.locator('#mobile-search-suggestions img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+    await page.locator('#mobile-search-suggestions [data-search-option]:visible').first().waitFor();
+    await page.locator('#mobile-search-suggestions [data-search-option]:visible img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
     await shot(page, 'search-suggestions-mobile');
     await page.locator('[data-mobile-search-close]').click();
   }

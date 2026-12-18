@@ -173,6 +173,10 @@ import { deliveryOptions, paymentLabel } from "../scripts/demo-order.js";
                         <dd data-total class="text-2xl"></dd>
                     </div>
                 </dl>
+                <p class="mt-4 text-sm text-text-muted">
+                    Данные, необходимые для оформления заказа, используются для
+                    его исполнения. <a href="/privacy-policy/" target="_blank" rel="noopener" class="underline underline-offset-4 hover:text-primary">Политика конфиденциальности</a>.
+                </p>
                 <Button
                     type="submit"
                     data-checkout-submit
@@ -206,9 +210,17 @@ import { deliveryOptions, paymentLabel } from "../scripts/demo-order.js";
         deliveryOptions,
     } from "../scripts/demo-order.js";
     import { renderOrderItems } from "../scripts/order-items.js";
+    import { readAccount } from "../scripts/demo-account.js";
 
     const page = document.querySelector<HTMLElement>("[data-checkout]")!;
     const form = page.querySelector<HTMLFormElement>("[data-checkout-form]")!;
+    const account = readAccount();
+    if (account) {
+        for (const name of ["name", "phone", "email", "address"]) {
+            const input = form.querySelector<HTMLInputElement>(`[name="${name}"]`);
+            if (input) input.value = account[name] || "";
+        }
+    }
     const fields = form.querySelector<HTMLFieldSetElement>(
         "[data-checkout-fields]",
     )!;
