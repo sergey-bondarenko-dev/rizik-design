@@ -1,5 +1,5 @@
 ---
-import { Search, ShoppingCart, UserRound, Menu, X, ChevronRight, ArrowRight, Phone } from '@lucide/astro';
+import { Search, ShoppingCart, Menu, X, ChevronRight, ArrowRight, Phone } from '@lucide/astro';
 import IconButton from './IconButton.astro';
 import HeaderSearch from './HeaderSearch.astro';
 import { categories, primaryLinks, categoryHref } from '../data/navigation.js';
@@ -10,6 +10,12 @@ import cement from '../assets/products/cement-generated.png';
 import screws from '../assets/products/screws-generated.png';
 import drill from '../assets/products/drill-generated.png';
 
+const { simple = false } = Astro.props;
+const simpleLinks = [
+  { title: 'Акции', href: '/home-simple/#popular-products' },
+  { title: 'Доставка и оплата', href: '/delivery/' },
+  { title: 'Контакты', href: '/contacts/' },
+];
 const searchImages = Object.fromEntries(await Promise.all(
   Object.entries({ osb, cement, screws, drill }).map(async ([name, image]) => [name, (await getImage({ src: image, width: 96, format: 'webp' })).src]),
 ));
@@ -23,7 +29,6 @@ const searchImages = Object.fromEntries(await Promise.all(
       <a href="tel:+79001234567" class="hidden items-center gap-2 whitespace-nowrap text-base font-bold text-text hover:text-primary lg:flex"><Phone size={20} aria-hidden="true" />+7 (900) 123-45-67 <span class="sr-only">— пример</span></a>
       <div class="ml-auto flex items-center gap-1 lg:ml-0 lg:gap-2">
         <span class="lg:hidden"><IconButton data-mobile-search-open data-hs-overlay="#mobile-search" aria-haspopup="dialog" aria-controls="mobile-search" aria-expanded="false" label="Открыть поиск" title="Открыть поиск"><Search size={22} aria-hidden="true" /></IconButton></span>
-        <a href="/my-account/" data-account-open="login" class="hidden min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-background lg:inline-flex" aria-label="Личный кабинет" title="Личный кабинет"><UserRound size={22} aria-hidden="true" /></a>
         <IconButton data-cart-open aria-haspopup="dialog" aria-controls="cart-drawer" label="Корзина" title="Корзина">
           <ShoppingCart size={22} aria-hidden="true" />
           <span data-cart-badge hidden aria-hidden="true" class="absolute right-0 top-0 min-h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold leading-none text-primary-foreground [&:not([hidden])]:flex"></span>
@@ -35,6 +40,18 @@ const searchImages = Object.fromEntries(await Promise.all(
   <div class="relative z-30 hidden bg-surface lg:block">
     <nav aria-label="Основная навигация" class="hs-dropdown relative mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-8 pt-2 pb-2 xl:gap-x-8 [--strategy:static] [--auto-close:outside]" data-desktop-menu>
       <button type="button" data-catalog-toggle aria-expanded="false" aria-controls="desktop-catalog" class="hs-dropdown-toggle inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-base font-bold text-primary-foreground hover:bg-primary-hover"><Menu size={20} aria-hidden="true" />Каталог</button>
+    {simple ? (
+      <div id="desktop-catalog" data-desktop-catalog class="hs-dropdown-menu absolute left-8 top-full -mt-2 hidden w-[min(48rem,calc(100vw-4rem))] rounded-xl border border-border bg-surface opacity-0 shadow-lg hs-dropdown-open:mt-0 hs-dropdown-open:opacity-100 motion-safe:transition-[opacity,margin] motion-safe:duration-150 motion-safe:ease-in-out">
+        <div class="max-h-[min(70vh,30rem)] overflow-y-auto p-5">
+          <div class="grid gap-1 sm:grid-cols-2 xl:grid-cols-3">
+            {categories.map(category => <a href={categoryHref(category.title)} class="flex min-h-11 items-center rounded-lg px-3 text-base hover:bg-background hover:font-bold hover:text-primary">{category.title}</a>)}
+          </div>
+          <div class="mt-4 border-t border-border pt-4">
+            <a href="/catalog/" class="inline-flex min-h-11 items-center gap-2 font-bold text-primary hover:underline underline-offset-4">Весь каталог <ArrowRight size={18} aria-hidden="true" /></a>
+          </div>
+        </div>
+      </div>
+    ) : (
     <div id="desktop-catalog" data-desktop-catalog class="hs-dropdown-menu absolute inset-x-8 top-full -mt-2 hidden bg-surface opacity-0 shadow-lg hs-dropdown-open:mt-0 hs-dropdown-open:opacity-100 motion-safe:transition-[opacity,margin] motion-safe:duration-150 motion-safe:ease-in-out">
       <div class="mx-auto grid max-h-[min(70vh,38rem)] max-w-7xl grid-cols-[19rem_1fr] overflow-y-auto px-8 py-5">
         <div class="border-r border-border pr-5">
@@ -63,8 +80,9 @@ const searchImages = Object.fromEntries(await Promise.all(
         </div>
       </div>
     </div>
+    )}
       <div data-desktop-info class="contents"><div data-info-links class="contents">
-        {primaryLinks.map(link => <a href={link.href} class="text-base font-bold text-text hover:text-primary max-lg:font-medium max-lg:underline max-lg:underline-offset-4">{link.title}</a>)}
+        {(simple ? simpleLinks : primaryLinks).map(link => <a href={link.href} class="text-base font-bold text-text hover:text-primary max-lg:font-medium max-lg:underline max-lg:underline-offset-4">{link.title}</a>)}
       </div></div>
     </nav>
   </div>
@@ -73,20 +91,33 @@ const searchImages = Object.fromEntries(await Promise.all(
     <div class="mx-auto flex h-full max-w-xl flex-col">
       <div class="flex items-center justify-between px-3 py-1"><h2 id="mobile-menu-title" class="text-xl font-bold">Меню</h2><IconButton autofocus data-mobile-menu-close data-hs-overlay="#mobile-menu" label="Закрыть меню" title="Закрыть меню"><X size={22} aria-hidden="true" /></IconButton></div>
       <div class="overflow-y-auto px-3 pb-6">
-        <div class="mt-4 flex items-center justify-between gap-3">
-          <h3 class="text-lg font-bold">Каталог</h3>
-          <a href="/catalog/" class="inline-flex min-h-11 items-center gap-1 font-bold text-primary hover:underline underline-offset-4">Весь каталог <ArrowRight size={17} aria-hidden="true" /></a>
-        </div>
-        <div class="mt-2 divide-y divide-border">{categories.map((category, index) => <details class="group"><summary class="grid min-h-12 cursor-pointer list-none grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-2 py-1 font-medium">
-          <a href={categoryHref(category.title)} class="grid min-h-11 min-w-0 grid-cols-[2rem_minmax(0,1fr)] items-center gap-2 py-2 hover:text-primary">
-            <span class="flex size-8 items-center justify-center"><CategoryThumbnail image={category.image} scale={category.imageScale} /></span>
-            <span class="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{category.title}</span>
-          </a>
-          <span class="flex size-11 items-center justify-end"><ChevronRight class="shrink-0 motion-safe:transition-transform group-open:rotate-90" size={18} aria-hidden="true" /></span>
-        </summary><div data-mobile-category={index} class="pb-4 pl-3"></div></details>)}</div>
+        {simple ? (
+          <>
+            <div class="mt-4 flex items-center justify-between gap-3">
+              <h3 class="text-lg font-bold">Каталог</h3>
+              <a href="/catalog/" class="inline-flex min-h-11 items-center gap-1 font-bold text-primary hover:underline underline-offset-4">Весь каталог <ArrowRight size={17} aria-hidden="true" /></a>
+            </div>
+            <nav aria-label="Категории" class="mt-2 flex flex-col divide-y divide-border">
+              {categories.map(category => <a href={categoryHref(category.title)} class="flex min-h-12 items-center py-2 hover:text-primary">{category.title}</a>)}
+            </nav>
+          </>
+        ) : (
+          <>
+            <div class="mt-4 flex items-center justify-between gap-3">
+              <h3 class="text-lg font-bold">Каталог</h3>
+              <a href="/catalog/" class="inline-flex min-h-11 items-center gap-1 font-bold text-primary hover:underline underline-offset-4">Весь каталог <ArrowRight size={17} aria-hidden="true" /></a>
+            </div>
+            <div class="mt-2 divide-y divide-border">{categories.map((category, index) => <details class="group"><summary class="grid min-h-12 cursor-pointer list-none grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-2 py-1 font-medium">
+              <a href={categoryHref(category.title)} class="grid min-h-11 min-w-0 grid-cols-[2rem_minmax(0,1fr)] items-center gap-2 py-2 hover:text-primary">
+                <span class="flex size-8 items-center justify-center"><CategoryThumbnail image={category.image} scale={category.imageScale} /></span>
+                <span class="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{category.title}</span>
+              </a>
+              <span class="flex size-11 items-center justify-end"><ChevronRight class="shrink-0 motion-safe:transition-transform group-open:rotate-90" size={18} aria-hidden="true" /></span>
+            </summary><div data-mobile-category={index} class="pb-4 pl-3"></div></details>)}</div>
+          </>
+        )}
         <nav data-mobile-info aria-label="Быстрые ссылки" class="mt-6 flex flex-col items-start gap-4"></nav>
         <a href="tel:+79001234567" class="mt-8 inline-block font-bold hover:text-primary">+7 (900) 123-45-67</a><p class="mt-1 text-sm text-text-muted">Пример номера телефона</p>
-        <a href="/my-account/" class="mt-5 flex min-h-11 items-center gap-3 font-bold hover:text-primary"><UserRound size={20} aria-hidden="true" />Личный кабинет</a>
       </div>
     </div>
   </div>

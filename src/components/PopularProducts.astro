@@ -14,8 +14,8 @@ import timberPhoto from '../assets/products/IMG_20260919_075517_740.jpg';
 import 'swiper/css';
 import 'swiper/css/a11y';
 
-const { related = false, contained = false } = Astro.props;
-const products = related ? [
+const { related = false, contained = false, items, title: customTitle, description = 'Пример ассортимента, цен и корзины' } = Astro.props;
+const products = items ?? (related ? [
   { name: 'Плита ОСБ-3 9 мм, 1250 × 2500 мм', price: '690', unit: 'шт.', image: osb },
   { name: 'Плита ОСБ-3 15 мм, 1250 × 2500 мм', price: '1 120', unit: 'шт.', image: osb },
   { name: 'Плита ОСБ-3 18 мм, 1250 × 2500 мм', price: '1 390', unit: 'шт.', image: osb },
@@ -33,11 +33,11 @@ const products = related ? [
   { name: 'Цемент для строительных работ, 25 кг', price: '320', unit: 'мешок', image: mix },
   { name: 'Шурупы для монтажа по дереву', price: '230', unit: 'уп.', image: fasteners },
   { name: 'Шуруповёрт аккумуляторный', price: '3 990', unit: 'шт.', image: drill },
-];
-const title = related ? 'Похожие товары' : 'Рекомендуем';
+]);
+const title = customTitle ?? (related ? 'Похожие товары' : 'Рекомендуем');
 const sectionId = related ? 'related-products' : 'popular-products';
 ---
-<Section id={sectionId} title={title} description="Пример ассортимента, цен и корзины" contained={contained} spaced={related} class:list={[!contained && 'pb-12']} data-products>
+<Section id={sectionId} title={title} description={description} contained={contained} spaced={related} class:list={[!contained && 'pb-12']} data-products>
     <div slot="actions" class="invisible hidden shrink-0 gap-2 sm:flex" data-product-controls inert>
       <IconButton label="Предыдущие товары" title="Предыдущие товары" variant="primary" data-product-prev><ChevronLeft size={20} aria-hidden="true" /></IconButton>
       <IconButton label="Следующие товары" title="Следующие товары" variant="primary" data-product-next><ChevronRight size={20} aria-hidden="true" /></IconButton>
