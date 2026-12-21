@@ -4,15 +4,16 @@ import IconButton from './IconButton.astro';
 import HeaderSearch from './HeaderSearch.astro';
 import { categories, primaryLinks, categoryHref } from '../data/navigation.js';
 import CategoryThumbnail from './CategoryThumbnail.astro';
+import LegacyCategoryNavigation from './LegacyCategoryNavigation.astro';
 import { getImage } from 'astro:assets';
 import osb from '../assets/products/osb-generated.png';
 import cement from '../assets/products/cement-generated.png';
 import screws from '../assets/products/screws-generated.png';
 import drill from '../assets/products/drill-generated.png';
 
-const { simple = false } = Astro.props;
+const { simple = true } = Astro.props;
 const simpleLinks = [
-  { title: 'Акции', href: '/home-simple/#popular-products' },
+  { title: 'Акции', href: '/#popular-products' },
   { title: 'Доставка и оплата', href: '/delivery/' },
   { title: 'Контакты', href: '/contacts/' },
 ];
@@ -130,6 +131,7 @@ const searchImages = Object.fromEntries(await Promise.all(
     </div>
   </div>
 </header>
+{!simple && <LegacyCategoryNavigation />}
 
 <script>
   import HSDropdown from 'preline/plugins/dropdown-non-auto';
@@ -142,37 +144,6 @@ const searchImages = Object.fromEntries(await Promise.all(
     const mobileSearch = header.querySelector('[data-mobile-search]');
     mobileSearch?.addEventListener('click', event => {
       if (event.target === mobileSearch) HSOverlay.close('#mobile-search');
-    });
-    const categoryLinks = [...(catalog?.querySelectorAll<HTMLAnchorElement>('[data-category-link]') ?? [])];
-    const categoryPanels = categoryLinks.map(link => document.getElementById(link.getAttribute('aria-controls')!));
-    const showCategory = (index: number) => {
-      categoryLinks.forEach((link, position) => {
-        link.dataset.active = String(position === index);
-        categoryPanels[position]?.classList.toggle('hidden', position !== index);
-      });
-    };
-    categoryLinks.forEach((link, index) => {
-      link.addEventListener('focus', () => showCategory(index));
-      link.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'mouse') showCategory(index);
-      });
-      link.addEventListener('keydown', event => {
-        const destinations = {
-          ArrowUp: (index - 1 + categoryLinks.length) % categoryLinks.length,
-          ArrowDown: (index + 1) % categoryLinks.length,
-          Home: 0,
-          End: categoryLinks.length - 1,
-        };
-        if (event.key in destinations) {
-          event.preventDefault();
-          event.stopPropagation();
-          categoryLinks[destinations[event.key as keyof typeof destinations]]?.focus();
-        } else if (event.key === 'ArrowRight') {
-          event.preventDefault();
-          event.stopPropagation();
-          categoryPanels[index]?.querySelector<HTMLElement>('a')?.focus();
-        }
-      });
     });
     catalog?.addEventListener('keydown', event => {
       if (event instanceof KeyboardEvent && event.key === 'Enter' && event.target instanceof Element && event.target.closest('a')) {
@@ -192,11 +163,6 @@ const searchImages = Object.fromEntries(await Promise.all(
     });
     const desktopMedia = window.matchMedia('(min-width: 1024px)');
     const menuDialog = header.querySelector('[data-mobile-menu]');
-    const categoryContent = [...header.querySelectorAll('[data-category-content]')].map(content => ({
-      content,
-      desktop: content.parentElement,
-      mobile: menuDialog?.querySelector(`[data-mobile-category="${content.getAttribute('data-category-content')}"]`),
-    }));
     const primaryLinks = header.querySelector('[data-info-links]');
     const desktopPrimary = header.querySelector('[data-desktop-info]');
     const mobilePrimary = menuDialog?.querySelector('[data-mobile-info]');
@@ -206,9 +172,6 @@ const searchImages = Object.fromEntries(await Promise.all(
         HSOverlay.close('#mobile-menu');
         if (catalogToggle instanceof HTMLElement) catalogToggle.focus();
       }
-      categoryContent.forEach(({ content, desktop, mobile }) => {
-        (desktopMedia.matches ? desktop : mobile)?.append(content);
-      });
       if (primaryLinks) (desktopMedia.matches ? desktopPrimary : mobilePrimary)?.append(primaryLinks);
     };
     desktopMedia.addEventListener('change', placeNavigation);

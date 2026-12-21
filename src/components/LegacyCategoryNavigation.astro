@@ -1,0 +1,52 @@
+<script>
+  const header = document.querySelector('[data-header]');
+  if (header) {
+    const catalog = header.querySelector('[data-desktop-catalog]');
+    const categoryLinks = [...(catalog?.querySelectorAll<HTMLAnchorElement>('[data-category-link]') ?? [])];
+    const categoryPanels = categoryLinks.map(link => document.getElementById(link.getAttribute('aria-controls')!));
+    const showCategory = (index: number) => {
+      categoryLinks.forEach((link, position) => {
+        link.dataset.active = String(position === index);
+        categoryPanels[position]?.classList.toggle('hidden', position !== index);
+      });
+    };
+    categoryLinks.forEach((link, index) => {
+      link.addEventListener('focus', () => showCategory(index));
+      link.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') showCategory(index);
+      });
+      link.addEventListener('keydown', event => {
+        const destinations = {
+          ArrowUp: (index - 1 + categoryLinks.length) % categoryLinks.length,
+          ArrowDown: (index + 1) % categoryLinks.length,
+          Home: 0,
+          End: categoryLinks.length - 1,
+        };
+        if (event.key in destinations) {
+          event.preventDefault();
+          event.stopPropagation();
+          categoryLinks[destinations[event.key as keyof typeof destinations]]?.focus();
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          event.stopPropagation();
+          categoryPanels[index]?.querySelector<HTMLElement>('a')?.focus();
+        }
+      });
+    });
+
+    const desktopMedia = window.matchMedia('(min-width: 1024px)');
+    const menuDialog = header.querySelector('[data-mobile-menu]');
+    const categoryContent = [...header.querySelectorAll('[data-category-content]')].map(content => ({
+      content,
+      desktop: content.parentElement,
+      mobile: menuDialog?.querySelector(`[data-mobile-category="${content.getAttribute('data-category-content')}"]`),
+    }));
+    const placeCategories = () => {
+      categoryContent.forEach(({ content, desktop, mobile }) => {
+        (desktopMedia.matches ? desktop : mobile)?.append(content);
+      });
+    };
+    desktopMedia.addEventListener('change', placeCategories);
+    placeCategories();
+  }
+</script>

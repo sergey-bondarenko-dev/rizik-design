@@ -7,6 +7,15 @@ export function readAccount() {
   } catch { return null; }
 }
 
+export function prefillAccountCheckout(form) {
+  const account = readAccount();
+  if (!account) return;
+  for (const name of ['name', 'phone', 'email', 'address']) {
+    const input = form.querySelector(`[name="${name}"]`);
+    if (input) input.value = account[name] || '';
+  }
+}
+
 export function saveAccount(account, remember = !!localStorage.getItem(accountKey)) {
   sessionStorage.setItem(accountKey, JSON.stringify(account));
   if (remember) localStorage.setItem(accountKey, JSON.stringify(account));

@@ -3,20 +3,20 @@ import { categories, infoLinks, categoryHref } from '../data/navigation.js';
 ---
 <footer class="bg-surface text-text" data-footer>
   <div class="mx-auto max-w-7xl px-3 py-10 sm:px-5 sm:py-12 lg:px-8">
-    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1fr_2fr_1fr] lg:gap-12">
-      <div>
+    <div class="footer-columns grid gap-10 lg:gap-12">
+      <div class="min-w-0 wrap-anywhere">
         <a href="/" class="text-2xl font-black tracking-tight text-primary" aria-label="Рыжик — на главную">Рыжик</a>
         <p class="mt-3 text-text-muted">Товары для строительства и ремонта</p>
         <p class="mt-6 text-lg font-bold">+7 (900) 123-45-67</p>
         <p class="mt-1 text-sm text-text-muted">Пример номера телефона</p>
       </div>
-      <nav aria-label="Категории товаров в подвале">
+      <nav aria-label="Категории товаров в подвале" class="min-w-0">
         <h2 class="text-lg font-bold"><a href="/catalog/" class="hover:text-primary hover:underline underline-offset-4">Каталог</a></h2>
-        <ul class="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-          {categories.map(category => <li><a href={categoryHref(category.title)} class="hover:text-primary hover:underline underline-offset-4">{category.title}</a></li>)}
+        <ul class="footer-categories mt-4 grid gap-x-8 gap-y-3">
+          {categories.map(category => <li class="min-w-0 hyphens-auto wrap-anywhere"><a href={categoryHref(category.title)} class="hover:text-primary hover:underline underline-offset-4">{category.title}</a></li>)}
         </ul>
       </nav>
-      <nav aria-label="Информация о магазине в подвале">
+      <nav aria-label="Информация о магазине в подвале" class="min-w-0 wrap-anywhere">
         <h2 class="text-lg font-bold">Покупателям</h2>
         <ul class="mt-4 space-y-3">
           {infoLinks.map(link => <li><a href={link.href} class="hover:text-primary hover:underline underline-offset-4">{link.title}</a></li>)}
@@ -29,4 +29,19 @@ import { categories, infoLinks, categoryHref } from '../data/navigation.js';
     </div>
   </div>
 </footer>
+
+<style>
+  .footer-columns { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .footer-categories { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(10rem, (100% - 2rem) / 2)), 1fr)); }
+  @media (min-width: 640px) {
+    .footer-columns { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16rem, (100% - 2.5rem) / 2)), 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .footer-columns { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16rem, (100% - 6rem) / 3)), 1fr)); }
+  }
+  @container (min-width: 56rem) {
+    .footer-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); }
+  }
+  footer > div { container-type: inline-size; }
+</style>
 

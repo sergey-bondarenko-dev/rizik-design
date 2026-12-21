@@ -74,6 +74,7 @@ const sectionId = related ? 'related-products' : 'popular-products';
       speed: motion.matches ? 0 : 300,
       navigation: { prevEl: previous, nextEl: next },
       a11y: {
+        scrollOnFocus: false,
         containerRole: 'group',
         containerRoleDescriptionMessage: 'карусель',
         itemRoleDescriptionMessage: 'слайд',
@@ -88,6 +89,23 @@ const sectionId = related ? 'related-products' : 'popular-products';
           Object.assign(instance.params, readLayout());
         },
       },
+    });
+    list.addEventListener('focusin', (event) => {
+      if (!(event.target instanceof HTMLElement)) return;
+      const slide = event.target.closest<HTMLElement>('.swiper-slide');
+      if (!slide) return;
+      // Native focus scrolling and Swiper's transform must not accumulate.
+      requestAnimationFrame(() => {
+        list.scrollLeft = 0;
+        const viewport = list.getBoundingClientRect();
+        const card = slide.getBoundingClientRect();
+        if (card.left >= viewport.left - 1 && card.right <= viewport.right + 1) return;
+        const offset = card.left < viewport.left ? card.left - viewport.left : card.right - viewport.right;
+        const translate = Math.max(swiper.maxTranslate(), Math.min(swiper.minTranslate(), swiper.getTranslate() - offset));
+        swiper.translateTo(translate, 0);
+        swiper.updateActiveIndex();
+        swiper.updateSlidesClasses();
+      });
     });
     list.removeAttribute('tabindex');
     motion.addEventListener('change', (event) => { swiper.params.speed = event.matches ? 0 : 300; });

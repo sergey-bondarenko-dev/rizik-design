@@ -9,7 +9,7 @@
   body { font-family: var(--font-project); font-size: 1rem; }
   @media (min-width: 1024px) { body { font-size: 1.125rem; } }
   button:not(:disabled) { cursor: pointer; }
-  :focus-visible { outline: 3px solid #b94616; outline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
 }
 
 :root {
